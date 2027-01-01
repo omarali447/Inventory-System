@@ -12,6 +12,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
@@ -23,20 +24,103 @@
       }
     };
   </script>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('fm_store_theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <!-- Chart.js & SheetJS -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
-    body { font-family: 'Inter', system-ui, sans-serif; background-color: #F1F5F9; color: #0F172A; }
-    .tab-btn.active { background-color: #0F766E; color: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.15); }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      background-color: #F1F5F9;
+      color: #0F172A;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .kpi-card { transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease; }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.12); }
+    .tab-btn.active {
+      background-color: #0D9488;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
     .tab-btn:not(.active) { color: #CBD5E1; }
-    .tab-btn:not(.active):hover { background-color: rgba(255,255,255,0.1); color: #FFFFFF; }
-    .modal-backdrop { background-color: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
+    .tab-btn:not(.active):hover { background-color: rgba(255,255,255,0.12); color: #FFFFFF; }
+    .modal-backdrop { background-color: rgba(15, 23, 42, 0.58); backdrop-filter: blur(3px); }
+    #profileSwitcher { background-color: transparent !important; color: #FFFFFF !important; border: none !important; }
+    #profileSwitcher option { background-color: #0F2337; color: #F1F5F9; }
+
+    /* Subtle custom scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+
+    /* Dark Mode Theme Overrides */
+    html.dark body { background-color: #0B1120; color: #E2E8F0; }
+    html.dark .bg-white { background-color: #111C2E; }
+    html.dark .bg-slate-50, html.dark .bg-slate-50\/50 { background-color: #162236; }
+    html.dark .bg-slate-100 { background-color: #1B2A42; }
+    html.dark .bg-slate-200 { background-color: #2B3D59; }
+    html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-slate-300 { border-color: #24354F; }
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+    html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #1E2E47; }
+
+    html.dark .text-navy { color: #F1F5F9; }
+    html.dark .text-slate-800 { color: #F1F5F9; }
+    html.dark .text-slate-700 { color: #CBD5E1; }
+    html.dark .text-slate-600, html.dark .text-slate-500 { color: #94A3B8; }
+    html.dark .text-slate-400 { color: #64748B; }
+    html.dark .text-tealbrand { color: #2DD4BF; }
+    html.dark .text-blue-700 { color: #60A5FA; }
+    html.dark .text-blue-900 { color: #BFDBFE; }
+    html.dark .text-emerald-700, html.dark .text-emerald-800 { color: #34D399; }
+    html.dark .text-emerald-900 { color: #A7F3D0; }
+    html.dark .text-amber-700, html.dark .text-amber-800 { color: #FBBF24; }
+    html.dark .text-amber-900 { color: #FDE68A; }
+    html.dark .text-red-600, html.dark .text-red-700 { color: #F87171; }
+
+    html.dark .bg-red-50, html.dark .bg-red-50\/70, html.dark .bg-red-100 { background-color: rgba(127, 29, 29, 0.35); }
+    html.dark .border-red-200, html.dark .border-red-300 { border-color: rgba(248, 113, 113, 0.35); }
+    html.dark .bg-amber-50, html.dark .bg-amber-100 { background-color: rgba(120, 53, 15, 0.35); }
+    html.dark .border-amber-200 { border-color: rgba(251, 191, 36, 0.35); }
+    html.dark .bg-blue-50, html.dark .bg-blue-100 { background-color: rgba(30, 58, 138, 0.35); }
+    html.dark .border-blue-200 { border-color: rgba(96, 165, 250, 0.35); }
+    html.dark .bg-emerald-50, html.dark .bg-emerald-100 { background-color: rgba(6, 78, 59, 0.35); }
+    html.dark .border-emerald-200 { border-color: rgba(52, 211, 153, 0.35); }
+    html.dark .border-teal-200 { border-color: rgba(45, 212, 191, 0.35); }
+
+    html.dark .hover\:bg-slate-50:hover,
+    html.dark .hover\:bg-slate-50\/60:hover { background-color: rgba(30, 46, 71, 0.65); }
+    html.dark .hover\:bg-slate-200:hover { background-color: #2B3D59; }
+    html.dark .hover\:bg-red-100:hover { background-color: rgba(153, 27, 27, 0.5); }
+    html.dark .hover\:bg-amber-100:hover { background-color: rgba(146, 64, 14, 0.5); }
+    html.dark .kpi-card:hover { box-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.45); }
+
+    html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    html.dark select,
+    html.dark textarea {
+      background-color: #0F172A;
+      color: #F1F5F9;
+      border-color: #334155;
+    }
+    html.dark input::placeholder, html.dark textarea::placeholder { color: #64748B; }
+    html.dark code { background-color: #0F172A; border-color: #334155; color: #CBD5E1; }
+
     #printVoucherArea { display: none; }
     @media print {
-      body { background: #FFFFFF !important; color: #0F172A !important; }
+      html.dark body, body { background: #FFFFFF !important; color: #0F172A !important; }
       header, main, #toastContainer, .modal-backdrop { display: none !important; }
-      #printVoucherArea { display: block !important; width: 100%; padding: 0; margin: 0; }
+      #printVoucherArea { display: block !important; width: 100%; padding: 0; margin: 0; background: #FFFFFF !important; color: #0F172A !important; }
+      #printVoucherArea * { color-adjust: exact; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       @page { margin: 14mm; }
     }
   </style>
@@ -44,12 +128,12 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- ==================== TOP NAVIGATION HEADER ==================== -->
-  <header class="bg-navy text-white shadow-md sticky top-0 z-30">
+  <header class="bg-gradient-to-r from-[#0F2337] via-[#17324D] to-[#13384C] text-white shadow-lg sticky top-0 z-30 border-b border-white/10">
     <div class="max-w-[1600px] mx-auto px-4 sm:px-6 pt-3 pb-2 space-y-2.5">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <!-- Brand & Active Project -->
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-tealbrand flex items-center justify-center shadow-sm shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-tealbrand flex items-center justify-center ring-1 ring-white/20 shadow-md shrink-0">
             <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
             </svg>
@@ -63,22 +147,36 @@
           </div>
         </div>
 
-        <!-- Profile Switcher & Save Status -->
+        <!-- Profile Switcher, User Badge, Cloud Status & Theme Toggle -->
         <div class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center gap-1.5 bg-navy-dark/70 border border-white/15 rounded-xl px-2.5 py-1.5">
+          <div class="flex items-center gap-1.5 bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-2.5 py-1.5">
             <span class="text-[11px] font-semibold text-slate-300 uppercase tracking-wider">Project:</span>
             <select id="profileSwitcher" onchange="switchProfile(this.value)" class="bg-transparent text-white text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer pr-1"></select>
             <button onclick="openProfileModal()" class="ml-1 px-2.5 py-1 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap">+ New / Manage</button>
           </div>
-          <button id="cloudStatusBadge" onclick="openCloudAccountModal()" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-200 bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg whitespace-nowrap transition cursor-pointer" title="View Cloud Sync & Account Details">
+          <button id="headerUserBadge" onclick="openCloudAccountModal()" class="hidden inline-flex items-center gap-2 text-[11px] font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/15 pl-1.5 pr-2.5 py-1 rounded-lg transition cursor-pointer max-w-[230px]" title="Account & Cloud Sync">
+            <span id="headerUserInitials" class="w-5 h-5 rounded-full bg-tealbrand text-white text-[10px] font-bold flex items-center justify-center shrink-0">U</span>
+            <span id="headerUserEmail" class="truncate max-w-[115px]"></span>
+            <span id="headerUserRole" class="px-1.5 py-0.5 rounded bg-tealbrand/30 text-teal-200 text-[10px] font-bold uppercase tracking-wide shrink-0">Team</span>
+          </button>
+          <button id="cloudStatusBadge" onclick="openCloudAccountModal()" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-200 bg-white/10 hover:bg-white/20 border border-white/10 px-3 py-1.5 rounded-lg whitespace-nowrap transition cursor-pointer" title="View Cloud Sync & Account Details">
             <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
             <span id="saveIndicator">Connecting...</span>
+          </button>
+          <button id="themeToggleBtn" type="button" onclick="toggleTheme()" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 hover:text-white transition cursor-pointer" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+            <svg id="themeIconMoon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+            </svg>
+            <svg id="themeIconSun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+            </svg>
           </button>
         </div>
       </div>
 
       <!-- Navigation Tabs -->
-      <nav class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-white/10">
+      <nav class="flex flex-wrap items-center gap-1.5 py-1.5 border-t border-white/10">
         <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Dashboard</button>
         <button data-tab="inventory" onclick="switchTab('inventory')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Inventory Master</button>
         <button data-tab="issues" onclick="switchTab('issues')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Issue Orders</button>
@@ -96,28 +194,28 @@
     <section id="tab-dashboard" class="tab-section space-y-6">
       <!-- KPI Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="kpi-card bg-white rounded-xl border border-slate-200 border-t-2 border-t-[#17324D] p-4 sm:p-5 shadow-sm">
           <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Material Items</p>
-          <p id="kpiTotalItems" class="text-2xl font-extrabold text-navy mt-1">0</p>
+          <p id="kpiTotalItems" class="text-2xl font-extrabold text-navy mt-1 tabular-nums">0</p>
         </div>
-        <div class="bg-white rounded-xl border border-red-200 p-4 shadow-sm">
+        <div class="kpi-card bg-white rounded-xl border border-red-200 border-t-2 border-t-red-500 p-4 sm:p-5 shadow-sm">
           <p class="text-xs font-semibold text-red-600 uppercase tracking-wider">Critical Items (&le; 0)</p>
-          <p id="kpiCritical" class="text-2xl font-extrabold text-red-600 mt-1">0</p>
+          <p id="kpiCritical" class="text-2xl font-extrabold text-red-600 mt-1 tabular-nums">0</p>
         </div>
-        <div class="bg-white rounded-xl border border-amber-200 p-4 shadow-sm">
+        <div class="kpi-card bg-white rounded-xl border border-amber-200 border-t-2 border-t-amber-500 p-4 sm:p-5 shadow-sm">
           <p class="text-xs font-semibold text-amber-700 uppercase tracking-wider">Reorder Items</p>
-          <p id="kpiReorder" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+          <p id="kpiReorder" class="text-2xl font-extrabold text-amber-600 mt-1 tabular-nums">0</p>
         </div>
-        <div class="bg-white rounded-xl border border-blue-200 p-4 shadow-sm">
+        <div class="kpi-card bg-white rounded-xl border border-blue-200 border-t-2 border-t-blue-500 p-4 sm:p-5 shadow-sm">
           <div class="flex items-center justify-between gap-2">
             <p class="text-xs font-semibold text-blue-700 uppercase tracking-wider">Open / Partial POs</p>
             <span id="kpiOverdueBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-600 text-white uppercase">0 Overdue</span>
           </div>
-          <p id="kpiOpenPos" class="text-2xl font-extrabold text-blue-700 mt-1">0</p>
+          <p id="kpiOpenPos" class="text-2xl font-extrabold text-blue-700 mt-1 tabular-nums">0</p>
         </div>
-        <div class="bg-white rounded-xl border border-teal-200 p-4 shadow-sm col-span-2 lg:col-span-1">
+        <div class="kpi-card bg-white rounded-xl border border-teal-200 border-t-2 border-t-teal-500 p-4 sm:p-5 shadow-sm col-span-2 lg:col-span-1">
           <p class="text-xs font-semibold text-tealbrand uppercase tracking-wider">Total Stock Value</p>
-          <p id="kpiStockValue" class="text-xl sm:text-2xl font-extrabold text-tealbrand mt-1">EGP 0.00</p>
+          <p id="kpiStockValue" class="text-xl sm:text-2xl font-extrabold text-tealbrand mt-1 tabular-nums">EGP 0.00</p>
         </div>
       </div>
 
@@ -979,13 +1077,28 @@
       </div>
       <form id="authForm" onsubmit="handleAuthSubmit(event)" class="p-6 space-y-4">
         <div id="authErrorBox" class="hidden rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700 font-medium"></div>
+        <div id="authInfoBox" class="hidden rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs text-emerald-700 font-medium"></div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Work Email *</label>
-          <input id="authEmail" required type="email" placeholder="storekeeper@company.com" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-tealbrand focus:outline-none" />
+          <label for="authEmail" class="block text-xs font-semibold text-slate-700 mb-1">Work Email *</label>
+          <input id="authEmail" required type="email" autocomplete="username" placeholder="storekeeper@company.com" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-tealbrand focus:outline-none" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
-          <input id="authPassword" required type="password" minlength="6" placeholder="••••••••" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-tealbrand focus:outline-none" />
+          <div class="flex items-center justify-between mb-1">
+            <label for="authPassword" class="block text-xs font-semibold text-slate-700">Password *</label>
+            <button type="button" id="forgotPasswordBtn" onclick="handleForgotPassword()" class="text-[11px] font-semibold text-tealbrand hover:underline cursor-pointer">Forgot password?</button>
+          </div>
+          <div class="relative">
+            <input id="authPassword" required type="password" autocomplete="current-password" minlength="6" placeholder="••••••••" class="w-full pl-3 pr-10 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-tealbrand focus:outline-none" />
+            <button type="button" id="togglePasswordBtn" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer" title="Show password" aria-label="Show password">
+              <svg id="eyeIconShow" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <svg id="eyeIconHide" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+              </svg>
+            </button>
+          </div>
         </div>
         <div class="flex flex-col gap-2.5 pt-2">
           <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-sm font-semibold transition cursor-pointer">Sign In</button>
@@ -1011,6 +1124,10 @@
           <div class="flex items-center justify-between gap-2">
             <span class="text-slate-500 font-semibold uppercase">Signed-in User</span>
             <span id="cloudModalUserEmail" class="font-semibold text-slate-800 break-all text-right">—</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-500 font-semibold uppercase">Role</span>
+            <span id="cloudModalUserRole" class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold uppercase text-[10px]">—</span>
           </div>
           <div class="pt-1 border-t border-slate-200">
             <span class="block text-slate-500 font-semibold uppercase mb-1">Full User ID</span>
@@ -1364,17 +1481,140 @@
       }
     }
 
+    function syncThemeIcon() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const moon = document.getElementById('themeIconMoon');
+      const sun = document.getElementById('themeIconSun');
+      const btn = document.getElementById('themeToggleBtn');
+      if (moon) moon.classList.toggle('hidden', isDark);
+      if (sun) sun.classList.toggle('hidden', !isDark);
+      if (btn) {
+        const label = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+        btn.title = label;
+        btn.setAttribute('aria-label', label);
+      }
+    }
+
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      try { localStorage.setItem('fm_store_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      syncThemeIcon();
+      if (typeof state !== 'undefined' && state && document.getElementById('riskChart')) {
+        renderDashboard();
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      applyTheme(isDark ? 'light' : 'dark');
+    }
+
+    function resetPasswordVisibility() {
+      const input = document.getElementById('authPassword');
+      const showIcon = document.getElementById('eyeIconShow');
+      const hideIcon = document.getElementById('eyeIconHide');
+      const btn = document.getElementById('togglePasswordBtn');
+      if (input) input.type = 'password';
+      if (showIcon) showIcon.classList.remove('hidden');
+      if (hideIcon) hideIcon.classList.add('hidden');
+      if (btn) {
+        btn.title = 'Show password';
+        btn.setAttribute('aria-label', 'Show password');
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('authPassword');
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      const showIcon = document.getElementById('eyeIconShow');
+      const hideIcon = document.getElementById('eyeIconHide');
+      const btn = document.getElementById('togglePasswordBtn');
+      if (showIcon) showIcon.classList.toggle('hidden', show);
+      if (hideIcon) hideIcon.classList.toggle('hidden', !show);
+      if (btn) {
+        const label = show ? 'Hide password' : 'Show password';
+        btn.title = label;
+        btn.setAttribute('aria-label', label);
+      }
+    }
+
+    function updateHeaderUserBadge() {
+      const badge = document.getElementById('headerUserBadge');
+      if (!badge) return;
+      const info = window.CloudSync ? window.CloudSync.getStatusInfo() : { connected: false, email: '', role: '' };
+      if (info.connected && info.email) {
+        const localPart = info.email.split('@')[0] || 'U';
+        const parts = localPart.split(/[._-]+/).filter(Boolean);
+        const initials = (parts.length >= 2 ? parts[0][0] + parts[1][0] : localPart.slice(0, 2)).toUpperCase();
+        document.getElementById('headerUserInitials').textContent = initials;
+        document.getElementById('headerUserEmail').textContent = info.email;
+        document.getElementById('headerUserRole').textContent = info.role || 'Team';
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    async function handleForgotPassword() {
+      const emailInput = document.getElementById('authEmail');
+      const errBox = document.getElementById('authErrorBox');
+      const infoBox = document.getElementById('authInfoBox');
+      const btn = document.getElementById('forgotPasswordBtn');
+      errBox.classList.add('hidden');
+      infoBox.classList.add('hidden');
+
+      const email = emailInput.value.trim();
+      if (!email || !email.includes('@')) {
+        errBox.textContent = 'Enter your work email above first, then click Forgot password?';
+        errBox.classList.remove('hidden');
+        emailInput.focus();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      try {
+        await window.CloudSync.sendPasswordReset(email);
+        infoBox.textContent = `If an account exists for ${email}, a password reset link has been sent. Please check your inbox and spam folder.`;
+        infoBox.classList.remove('hidden');
+      } catch (err) {
+        const code = err?.code || '';
+        if (code === 'auth/user-not-found') {
+          infoBox.textContent = `If an account exists for ${email}, a password reset link has been sent. Please check your inbox and spam folder.`;
+          infoBox.classList.remove('hidden');
+        } else if (code === 'auth/invalid-email') {
+          errBox.textContent = 'Please enter a valid work email address.';
+          errBox.classList.remove('hidden');
+        } else if (code === 'auth/too-many-requests') {
+          errBox.textContent = 'Too many reset requests. Please wait a few minutes and try again.';
+          errBox.classList.remove('hidden');
+        } else {
+          errBox.textContent = err?.message || 'Could not send reset email. Please contact your administrator.';
+          errBox.classList.remove('hidden');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Forgot password?';
+      }
+    }
+
     async function handleAuthSubmit(e) {
       e.preventDefault();
       const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPassword').value;
       const errBox = document.getElementById('authErrorBox');
+      const infoBox = document.getElementById('authInfoBox');
       const btn = document.getElementById('authSubmitBtn');
       errBox.classList.add('hidden');
+      if (infoBox) infoBox.classList.add('hidden');
       btn.disabled = true;
       btn.textContent = 'Signing in...';
       try {
         await window.CloudSync.signInEmail(email, password);
+        resetPasswordVisibility();
         closeModal('authModal');
         showToast(`Signed in as ${email}`, 'success');
       } catch (err) {
@@ -1398,18 +1638,22 @@
     async function handleSignOut() {
       if (!window.CloudSync) return;
       await window.CloudSync.signOutUser();
+      resetPasswordVisibility();
+      updateHeaderUserBadge();
       closeModal('cloudAccountModal');
       showToast('Signed out', 'info');
     }
 
     function openCloudAccountModal() {
-      const info = window.CloudSync ? window.CloudSync.getStatusInfo() : { connected: false, email: '', uid: '', path: '', isEmailAuth: false, requiresSignIn: false };
+      const info = window.CloudSync ? window.CloudSync.getStatusInfo() : { connected: false, email: '', uid: '', role: '', path: '', isEmailAuth: false, requiresSignIn: false };
       if (info.requiresSignIn && !info.connected) {
         openModal('authModal');
         return;
       }
       document.getElementById('cloudModalStatusText').textContent = info.connected ? 'Connected (Live Real-Time Sync)' : 'Offline Session (No Cloud Config)';
       document.getElementById('cloudModalUserEmail').textContent = info.email || (info.connected ? 'Authenticated Workspace Session' : 'Not signed in');
+      const roleEl = document.getElementById('cloudModalUserRole');
+      if (roleEl) roleEl.textContent = info.connected ? (info.role || 'Team') : '—';
       document.getElementById('cloudModalUserId').textContent = info.uid || '—';
       document.getElementById('cloudModalPath').textContent = info.path || '—';
       document.getElementById('cloudOfflineHint').classList.toggle('hidden', info.connected);
@@ -1894,6 +2138,11 @@
     function renderDashboardCharts(catStats) {
       if (typeof Chart === 'undefined') return;
       const labels = catStats.map(c => c.category);
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#CBD5E1' : '#475569';
+      const gridColor = isDark ? 'rgba(148,163,184,0.15)' : 'rgba(148,163,184,0.22)';
+      const doughnutBorder = isDark ? '#111C2E' : '#FFFFFF';
+      const totalBarColor = isDark ? '#38BDF8' : '#17324D';
 
       const riskCtx = document.getElementById('riskChart').getContext('2d');
       if (riskChartInstance) riskChartInstance.destroy();
@@ -1902,7 +2151,7 @@
         data: {
           labels,
           datasets: [
-            { label: 'Total Items', data: catStats.map(c => c.items), backgroundColor: '#17324D', borderRadius: 6 },
+            { label: 'Total Items', data: catStats.map(c => c.items), backgroundColor: totalBarColor, borderRadius: 6 },
             { label: 'Reorder', data: catStats.map(c => c.reorder), backgroundColor: '#F59E0B', borderRadius: 6 },
             { label: 'Critical', data: catStats.map(c => c.critical), backgroundColor: '#DC2626', borderRadius: 6 }
           ]
@@ -1910,8 +2159,11 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
-          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 }, color: textColor } } },
+          scales: {
+            x: { ticks: { color: textColor }, grid: { color: gridColor } },
+            y: { beginAtZero: true, ticks: { precision: 0, color: textColor }, grid: { color: gridColor } }
+          }
         }
       });
 
@@ -1923,16 +2175,16 @@
           labels,
           datasets: [{
             data: catStats.map(c => Number(c.value.toFixed(2))),
-            backgroundColor: ['#0F766E', '#2563EB', '#D97706', '#475569'],
+            backgroundColor: ['#0F766E', '#2563EB', '#D97706', '#64748B'],
             borderWidth: 2,
-            borderColor: '#FFFFFF'
+            borderColor: doughnutBorder
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 }, color: textColor } },
             tooltip: { callbacks: { label: ctx => `${ctx.label}: ${fmtCurrency(ctx.parsed)}` } }
           }
         }
@@ -2216,10 +2468,10 @@
                         <td class="px-5 py-2 font-semibold text-tealbrand truncate">${escapeHtml(l.materialId)}</td>
                         <td class="px-3 py-2 text-slate-800 truncate" title="${escapeHtml(m.description || '')}">${escapeHtml(m.description || '—')}</td>
                         <td class="px-3 py-2 text-slate-500 truncate">${escapeHtml(m.category || '—')}</td>
-                        <td class="px-3 py-2 text-right font-semibold text-slate-800">${fmtNum(l.qty)}</td>
+                        <td class="px-3 py-2 text-right font-semibold text-slate-800 tabular-nums">${fmtNum(l.qty)}</td>
                         <td class="px-3 py-2 text-slate-500 truncate">${escapeHtml(m.unit || 'pcs')}</td>
-                        <td class="px-3 py-2 text-right text-slate-700">${fmtCurrency(lineVal)}</td>
-                        <td class="px-5 py-2 text-right font-bold ${deducted > 0 ? 'text-amber-700' : 'text-slate-400'}">${deducted > 0 ? '-' + fmtNum(deducted) : '0'}</td>
+                        <td class="px-3 py-2 text-right text-slate-700 tabular-nums">${fmtCurrency(lineVal)}</td>
+                        <td class="px-5 py-2 text-right font-bold tabular-nums ${deducted > 0 ? 'text-amber-700' : 'text-slate-400'}">${deducted > 0 ? '-' + fmtNum(deducted) : '0'}</td>
                       </tr>
                     `;
                   }).join('')}
@@ -2507,7 +2759,17 @@
               </div>
             </div>
             <div class="overflow-x-auto">
-              <table class="w-full text-xs text-left">
+              <table class="w-full min-w-[980px] table-fixed text-xs text-left">
+                <colgroup>
+                  <col class="w-[115px]" />
+                  <col />
+                  <col class="w-[105px]" />
+                  <col class="w-[110px]" />
+                  <col class="w-[72px]" />
+                  <col class="w-[120px]" />
+                  <col class="w-[125px]" />
+                  <col class="w-[115px]" />
+                </colgroup>
                 <thead class="bg-white text-slate-500 border-b border-slate-100 uppercase">
                   <tr>
                     <th class="px-5 py-2">Material ID</th>
@@ -2527,14 +2789,14 @@
                     const tot = (Number(l.qtyOrdered) || 0) * (Number(l.unitCost) || 0);
                     return `
                       <tr class="hover:bg-slate-50/60">
-                        <td class="px-5 py-2 font-semibold text-tealbrand">${escapeHtml(l.materialId)}</td>
-                        <td class="px-3 py-2 text-slate-800">${escapeHtml(m.description || '—')}</td>
-                        <td class="px-3 py-2 text-right text-slate-700">${fmtNum(l.qtyOrdered)}</td>
-                        <td class="px-3 py-2 text-right font-semibold text-slate-800">${fmtNum(l.qtyReceived)}</td>
-                        <td class="px-3 py-2 text-slate-500">${escapeHtml(m.unit || 'pcs')}</td>
-                        <td class="px-3 py-2 text-right text-slate-600">${fmtCurrency(l.unitCost)}</td>
-                        <td class="px-3 py-2 text-right font-medium text-navy">${fmtCurrency(tot)}</td>
-                        <td class="px-5 py-2 text-right font-bold ${added > 0 ? 'text-emerald-700' : 'text-slate-400'}">${added > 0 ? '+' + fmtNum(added) : '0'}</td>
+                        <td class="px-5 py-2 font-semibold text-tealbrand truncate">${escapeHtml(l.materialId)}</td>
+                        <td class="px-3 py-2 text-slate-800 truncate" title="${escapeHtml(m.description || '')}">${escapeHtml(m.description || '—')}</td>
+                        <td class="px-3 py-2 text-right text-slate-700 tabular-nums">${fmtNum(l.qtyOrdered)}</td>
+                        <td class="px-3 py-2 text-right font-semibold text-slate-800 tabular-nums">${fmtNum(l.qtyReceived)}</td>
+                        <td class="px-3 py-2 text-slate-500 truncate">${escapeHtml(m.unit || 'pcs')}</td>
+                        <td class="px-3 py-2 text-right text-slate-600 tabular-nums">${fmtCurrency(l.unitCost)}</td>
+                        <td class="px-3 py-2 text-right font-medium text-navy tabular-nums">${fmtCurrency(tot)}</td>
+                        <td class="px-5 py-2 text-right font-bold tabular-nums ${added > 0 ? 'text-emerald-700' : 'text-slate-400'}">${added > 0 ? '+' + fmtNum(added) : '0'}</td>
                       </tr>
                     `;
                   }).join('')}
@@ -3385,6 +3647,7 @@
     // 13. BOOTSTRAP ON WINDOW LOAD
     // =========================================================================
     window.onload = function () {
+      syncThemeIcon();
       loadWorkspace();
       renderAll();
       if (window.CloudSync && typeof window.CloudSync.init === 'function') {
@@ -3401,6 +3664,7 @@
       signInAnonymously,
       signInWithCustomToken,
       signInWithEmailAndPassword,
+      sendPasswordResetEmail,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -3431,6 +3695,7 @@
     let db = null;
     let auth = null;
     let cloudUser = null;
+    let cloudUserRole = 'Team';
     let unsubscribeProfiles = null;
     let isSelfHostedEmailMode = false;
 
@@ -3514,6 +3779,7 @@
           connected: Boolean(db && cloudUser),
           email: cloudUser?.email || '',
           uid: cloudUser?.uid || '',
+          role: cloudUser ? cloudUserRole : '',
           path: `/artifacts/${appId}/public/data/profiles`,
           isEmailAuth: Boolean(isSelfHostedEmailMode && cloudUser && cloudUser.email),
           requiresSignIn: Boolean(isSelfHostedEmailMode)
@@ -3552,18 +3818,33 @@
             startRealtimeListener();
           } else {
             // Self-hosted team deployment: require Email & Password login
-            onAuthStateChanged(auth, (user) => {
+            onAuthStateChanged(auth, async (user) => {
               cloudUser = user;
               if (user) {
+                cloudUserRole = 'Team';
+                try {
+                  const tokenResult = await user.getIdTokenResult();
+                  const claimRole = tokenResult?.claims?.role;
+                  if (claimRole) {
+                    cloudUserRole = String(claimRole).toLowerCase() === 'admin'
+                      ? 'Admin'
+                      : String(claimRole).charAt(0).toUpperCase() + String(claimRole).slice(1);
+                  }
+                } catch (roleErr) {
+                  console.warn('Could not read role claim:', roleErr);
+                }
                 closeModal('authModal');
                 setCloudStatus('connected', 'Cloud Connected');
+                updateHeaderUserBadge();
                 startRealtimeListener();
               } else {
+                cloudUserRole = 'Team';
                 if (unsubscribeProfiles) {
                   unsubscribeProfiles();
                   unsubscribeProfiles = null;
                 }
                 setCloudStatus('offline', 'Sign In Required');
+                updateHeaderUserBadge();
                 openModal('authModal');
               }
             });
@@ -3596,10 +3877,16 @@
         cloudUser = cred.user;
       },
 
+      async sendPasswordReset(email) {
+        if (!auth) throw new Error('Cloud authentication is not configured.');
+        await sendPasswordResetEmail(auth, email);
+      },
+
       async signOutUser() {
         if (!auth) return;
         await signOut(auth);
         cloudUser = null;
+        cloudUserRole = 'Team';
       }
     };
   </script>
