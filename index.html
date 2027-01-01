@@ -103,6 +103,9 @@
     html.dark .hover\:bg-slate-200:hover { background-color: #2B3D59; }
     html.dark .hover\:bg-red-100:hover { background-color: rgba(153, 27, 27, 0.5); }
     html.dark .hover\:bg-amber-100:hover { background-color: rgba(146, 64, 14, 0.5); }
+    html.dark .bg-teal-50\/60 { background-color: rgba(15, 118, 110, 0.22); }
+    html.dark .acct-tab-btn.active { background-color: #111C2E; color: #2DD4BF; border-color: #2DD4BF; }
+    .acct-tab-btn.active { color: #0F766E; border-color: #0F766E; background-color: #FFFFFF; }
     html.dark .kpi-card:hover { box-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.45); }
 
     html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
@@ -152,14 +155,14 @@
           <div class="flex items-center gap-1.5 bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-2.5 py-1.5">
             <span class="text-[11px] font-semibold text-slate-300 uppercase tracking-wider">Project:</span>
             <select id="profileSwitcher" onchange="switchProfile(this.value)" class="bg-transparent text-white text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer pr-1"></select>
-            <button onclick="openProfileModal()" class="ml-1 px-2.5 py-1 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap">+ New / Manage</button>
+            <button id="btnManageProjects" onclick="openProfileModal()" class="ml-1 px-2.5 py-1 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap">+ New / Manage</button>
           </div>
-          <button id="headerUserBadge" onclick="openCloudAccountModal()" class="hidden inline-flex items-center gap-2 text-[11px] font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/15 pl-1.5 pr-2.5 py-1 rounded-lg transition cursor-pointer max-w-[230px]" title="Account & Cloud Sync">
+          <button id="headerUserBadge" onclick="openAccountModal('profile')" class="hidden inline-flex items-center gap-2 text-[11px] font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/15 pl-1.5 pr-2.5 py-1 rounded-lg transition cursor-pointer max-w-[230px]" title="My Profile & Account">
             <span id="headerUserInitials" class="w-5 h-5 rounded-full bg-tealbrand text-white text-[10px] font-bold flex items-center justify-center shrink-0">U</span>
             <span id="headerUserEmail" class="truncate max-w-[115px]"></span>
             <span id="headerUserRole" class="px-1.5 py-0.5 rounded bg-tealbrand/30 text-teal-200 text-[10px] font-bold uppercase tracking-wide shrink-0">Team</span>
           </button>
-          <button id="cloudStatusBadge" onclick="openCloudAccountModal()" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-200 bg-white/10 hover:bg-white/20 border border-white/10 px-3 py-1.5 rounded-lg whitespace-nowrap transition cursor-pointer" title="View Cloud Sync & Account Details">
+          <button id="cloudStatusBadge" onclick="openAccountModal('cloud')" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-200 bg-white/10 hover:bg-white/20 border border-white/10 px-3 py-1.5 rounded-lg whitespace-nowrap transition cursor-pointer" title="View Cloud Sync & Account Details">
             <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
             <span id="saveIndicator">Connecting...</span>
           </button>
@@ -183,6 +186,7 @@
         <button data-tab="pos" onclick="switchTab('pos')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">PO Tracking</button>
         <button data-tab="adjustments" onclick="switchTab('adjustments')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Stock Audits</button>
         <button data-tab="data" onclick="switchTab('data')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Data, Import &amp; Backup</button>
+        <button id="tabBtnAccess" data-tab="access" onclick="switchTab('access')" class="tab-btn hidden px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">User Access</button>
       </nav>
     </div>
   </header>
@@ -213,7 +217,7 @@
           </div>
           <p id="kpiOpenPos" class="text-2xl font-extrabold text-blue-700 mt-1 tabular-nums">0</p>
         </div>
-        <div class="kpi-card bg-white rounded-xl border border-teal-200 border-t-2 border-t-teal-500 p-4 sm:p-5 shadow-sm col-span-2 lg:col-span-1">
+        <div id="kpiStockValueCard" class="kpi-card bg-white rounded-xl border border-teal-200 border-t-2 border-t-teal-500 p-4 sm:p-5 shadow-sm col-span-2 lg:col-span-1">
           <p class="text-xs font-semibold text-tealbrand uppercase tracking-wider">Total Stock Value</p>
           <p id="kpiStockValue" class="text-xl sm:text-2xl font-extrabold text-tealbrand mt-1 tabular-nums">EGP 0.00</p>
         </div>
@@ -233,7 +237,7 @@
                   <th class="px-3 py-2.5 text-right">Items</th>
                   <th class="px-3 py-2.5 text-right">Critical</th>
                   <th class="px-3 py-2.5 text-right">Reorder</th>
-                  <th class="px-4 py-2.5 text-right">Stock Value</th>
+                  <th id="dashCatValHeader" class="px-4 py-2.5 text-right">Stock Value</th>
                 </tr>
               </thead>
               <tbody id="dashCatSummaryBody" class="divide-y divide-slate-100"></tbody>
@@ -246,14 +250,14 @@
           <div class="relative flex-1 min-h-[210px]"><canvas id="riskChart"></canvas></div>
         </div>
 
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col">
+        <div id="valueChartCard" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col">
           <h2 class="text-sm font-bold text-navy mb-2">Stock Value by Category (EGP)</h2>
           <div class="relative flex-1 min-h-[210px]"><canvas id="valueChart"></canvas></div>
         </div>
       </div>
 
       <!-- FM Spend Analytics -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div id="dashSpendAnalyticsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
             <h2 class="text-sm font-bold text-navy">Material Spend by Maintenance Type</h2>
@@ -315,12 +319,16 @@
               <option value="Critical">Critical Only</option>
               <option value="Reorder">Reorder Only</option>
             </select>
+            <button id="dashCreateSelectedPoBtn" type="button" onclick="createPoForSelectedMaterials()" disabled class="px-3 py-1.5 rounded-lg bg-tealbrand hover:bg-tealbrand-dark disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap">Create PO for Selected (0)</button>
           </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs sm:text-sm text-left">
             <thead class="bg-tealbrand text-white text-xs uppercase">
               <tr>
+                <th id="dashActionCheckHeader" class="px-3 py-2.5 w-10 text-center">
+                  <input id="dashActionSelectAll" type="checkbox" onchange="toggleSelectAllActionItems(this.checked)" class="rounded border-white/40 text-tealbrand focus:ring-tealbrand cursor-pointer" title="Select all visible items" />
+                </th>
                 <th class="px-4 py-2.5">Material ID</th>
                 <th class="px-4 py-2.5">Category</th>
                 <th class="px-4 py-2.5">Description</th>
@@ -330,7 +338,7 @@
                 <th class="px-3 py-2.5 text-center">Status</th>
                 <th class="px-3 py-2.5 text-right">Reorder Qty</th>
                 <th class="px-4 py-2.5">Supplier</th>
-                <th class="px-4 py-2.5 text-right">Action</th>
+                <th id="dashActionBtnHeader" class="px-4 py-2.5 text-right">Action</th>
               </tr>
             </thead>
             <tbody id="dashActionBody" class="divide-y divide-slate-100"></tbody>
@@ -376,7 +384,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <button id="btnCleanEmptySkus" onclick="removeEmptySkus()" class="hidden px-3 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition cursor-pointer">Clean Empty SKUs</button>
-          <button onclick="openMaterialModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-sm font-medium shadow-sm transition cursor-pointer">
+          <button id="btnAddMaterial" onclick="openMaterialModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-sm font-medium shadow-sm transition cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
             Add Material
           </button>
@@ -385,7 +393,10 @@
 
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-          <span id="invCountLabel">Showing 0 materials</span>
+          <div class="flex items-center gap-2">
+            <span id="invCountLabel">Showing 0 materials</span>
+            <span id="invViewOnlyBadge" class="hidden px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[11px] font-semibold">View-Only Access</span>
+          </div>
           <span>Current Stock = Opening + Received POs &minus; Issued + Adjustments</span>
         </div>
         <div class="overflow-x-auto">
@@ -410,9 +421,9 @@
                 <th class="px-3 py-3 font-semibold">Last Issue</th>
                 <th class="px-3 py-3 font-semibold">Last PO</th>
                 <th class="px-3 py-3 font-semibold">Supplier</th>
-                <th class="px-3 py-3 font-semibold text-right">Unit Cost</th>
-                <th class="px-3 py-3 font-semibold text-right">Stock Value</th>
-                <th class="px-3 py-3 font-semibold text-right">Actions</th>
+                <th id="invUnitCostHeader" class="px-3 py-3 font-semibold text-right">Unit Cost</th>
+                <th id="invStockValHeader" class="px-3 py-3 font-semibold text-right">Stock Value</th>
+                <th id="invActionsHeader" class="px-3 py-3 font-semibold text-right">Actions</th>
               </tr>
             </thead>
             <tbody id="invTableBody" class="divide-y divide-slate-100"></tbody>
@@ -453,7 +464,7 @@
             <option value="Maintenance Team">Maintenance Team</option>
           </select>
         </div>
-        <button onclick="openIssueModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-sm font-medium shadow-sm transition cursor-pointer shrink-0">
+        <button id="btnNewIssueOrder" onclick="openIssueModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-sm font-medium shadow-sm transition cursor-pointer shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
           New Issue Order
         </button>
@@ -484,7 +495,7 @@
             <option value="Cancelled">Cancelled</option>
           </select>
         </div>
-        <button onclick="openPoModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-sm font-medium shadow-sm transition cursor-pointer shrink-0">
+        <button id="btnNewPo" onclick="openPoModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-sm font-medium shadow-sm transition cursor-pointer shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
           New Purchase Order
         </button>
@@ -516,7 +527,7 @@
             <option value="Audit Correction">Audit Correction</option>
           </select>
         </div>
-        <button onclick="openAdjustmentModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-sm font-medium shadow-sm transition cursor-pointer shrink-0">
+        <button id="btnNewAdjustment" onclick="openAdjustmentModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-sm font-medium shadow-sm transition cursor-pointer shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
           New Stock Adjustment
         </button>
@@ -540,7 +551,7 @@
                 <th class="px-4 py-3 font-semibold">Reason Code</th>
                 <th class="px-4 py-3 font-semibold">Approved By</th>
                 <th class="px-4 py-3 font-semibold">Notes</th>
-                <th class="px-4 py-3 font-semibold text-right">Action</th>
+                <th id="adjActionsHeader" class="px-4 py-3 font-semibold text-right">Action</th>
               </tr>
             </thead>
             <tbody id="adjTableBody" class="divide-y divide-slate-100"></tbody>
@@ -633,6 +644,63 @@
           <li><strong>Multi-Item Grouping on Excel Import:</strong> Rows sharing the same <em>Issue Order No.</em> or <em>PO No.</em> are automatically grouped into a single multi-item order.</li>
           <li><strong>JSON Snapshots:</strong> Use <strong>Backup All Projects (JSON)</strong> to download a full point-in-time archive of all compound profiles.</li>
         </ul>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: ADMIN USER ACCESS & PERMISSIONS ==================== -->
+    <section id="tab-access" class="tab-section hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-navy">Team Access Control &amp; Permissions</h2>
+            <p class="text-xs text-slate-500 mt-1">Create user logins in <strong>Firebase Console &rarr; Authentication &rarr; Users &rarr; Add user</strong>, then manage each user's role, visible tabs, and allowed actions here in real time.</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold uppercase shrink-0">Admin Only</span>
+        </div>
+
+        <form id="addUserRoleForm" onsubmit="handleAddUserRole(event)" class="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+          <div>
+            <label for="newRoleEmail" class="block text-xs font-semibold text-slate-700 mb-1">Team Member Email *</label>
+            <input id="newRoleEmail" required type="email" placeholder="operator@company.com" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-tealbrand focus:outline-none" />
+          </div>
+          <div>
+            <label for="newRoleName" class="block text-xs font-semibold text-slate-700 mb-1">Display Name</label>
+            <input id="newRoleName" type="text" placeholder="e.g. Storekeeper Ahmed" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-tealbrand focus:outline-none" />
+          </div>
+          <div>
+            <label for="newRolePreset" class="block text-xs font-semibold text-slate-700 mb-1">Role Preset</label>
+            <select id="newRolePreset" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-tealbrand focus:outline-none">
+              <option value="operator" selected>Limited Operator (Issue &amp; POs)</option>
+              <option value="viewer">Read-Only Viewer</option>
+              <option value="admin">Administrator (Full Access)</option>
+            </select>
+          </div>
+          <div>
+            <button type="submit" class="w-full px-4 py-2 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-xs sm:text-sm font-semibold transition cursor-pointer">Save User Access</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="accessUsersContainer" class="space-y-4"></div>
+
+      <!-- Hardened Firestore Security Rules -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <details>
+          <summary class="px-6 py-4 bg-slate-50 border-b border-slate-200 cursor-pointer flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-navy">Server-Side Firestore Security Rules (Recommended)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Paste these rules into Firebase Console &rarr; Firestore Database &rarr; Rules to enforce Admin &amp; Operator restrictions on the server.</p>
+            </div>
+            <span class="text-xs font-semibold text-tealbrand shrink-0">Show / Hide</span>
+          </summary>
+          <div class="p-6 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-slate-600">Rules are pre-filled with your current Admin email and workspace path.</span>
+              <button type="button" onclick="copyFirestoreRulesSnippet()" class="px-3 py-1.5 rounded-lg bg-navy hover:bg-navy-light text-white text-xs font-semibold cursor-pointer">Copy Rules</button>
+            </div>
+            <pre id="firestoreRulesSnippet" class="text-[11px] leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-4 overflow-x-auto text-slate-700 select-all"></pre>
+          </div>
+        </details>
       </div>
     </section>
   </main>
@@ -1108,44 +1176,132 @@
     </div>
   </div>
 
-  <!-- 8. Cloud Sync & Account Info Modal -->
+  <!-- 8. Account Profile, Security & Cloud Sync Modal -->
   <div id="cloudAccountModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
       <div class="px-6 py-4 bg-navy text-white flex items-center justify-between">
-        <h3 class="text-base font-bold">Cloud Sync &amp; Account Status</h3>
+        <h3 class="text-base font-bold">My Account &amp; Profile</h3>
         <button onclick="closeModal('cloudAccountModal')" class="text-slate-300 hover:text-white cursor-pointer text-xl leading-none">&times;</button>
       </div>
-      <div class="p-6 space-y-4 text-xs">
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-slate-500 font-semibold uppercase">Connection Status</span>
-            <span id="cloudModalStatusText" class="font-bold text-navy">Checking...</span>
+      <!-- Sub-tab bar -->
+      <div class="flex border-b border-slate-200 bg-slate-50 px-4 pt-2 gap-1 text-xs font-semibold">
+        <button type="button" data-acct-tab="profile" onclick="switchAccountModalTab('profile')" class="acct-tab-btn active px-3.5 py-2 border-b-2 border-transparent rounded-t-lg text-slate-500 hover:text-navy transition cursor-pointer">Profile</button>
+        <button type="button" data-acct-tab="security" onclick="switchAccountModalTab('security')" class="acct-tab-btn px-3.5 py-2 border-b-2 border-transparent rounded-t-lg text-slate-500 hover:text-navy transition cursor-pointer">Password</button>
+        <button type="button" data-acct-tab="cloud" onclick="switchAccountModalTab('cloud')" class="acct-tab-btn px-3.5 py-2 border-b-2 border-transparent rounded-t-lg text-slate-500 hover:text-navy transition cursor-pointer">Cloud Sync</button>
+      </div>
+
+      <div class="p-6 text-xs space-y-4">
+        <!-- Sub-tab 1: Profile -->
+        <div id="acctTab-profile" class="acct-tab-pane space-y-4">
+          <div class="flex items-center gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div id="profileAvatarInitials" class="w-12 h-12 rounded-full bg-tealbrand text-white text-base font-extrabold flex items-center justify-center shrink-0">U</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <p id="profileSummaryName" class="text-sm font-bold text-navy truncate">—</p>
+                <span id="profileSummaryRole" class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold uppercase text-[10px]">Team</span>
+              </div>
+              <p id="profileSummaryEmail" class="text-xs text-slate-500 truncate mt-0.5">—</p>
+            </div>
           </div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-slate-500 font-semibold uppercase">Signed-in User</span>
-            <span id="cloudModalUserEmail" class="font-semibold text-slate-800 break-all text-right">—</span>
+
+          <form id="profileUpdateForm" onsubmit="handleUpdateDisplayName(event)" class="space-y-3">
+            <div id="profileUpdateMsg" class="hidden rounded-lg px-3 py-2 text-xs font-medium border"></div>
+            <div>
+              <label for="profileDisplayNameInput" class="block text-xs font-semibold text-slate-700 mb-1">Display Name / Username *</label>
+              <input id="profileDisplayNameInput" required type="text" maxlength="60" placeholder="Enter your name" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-tealbrand focus:outline-none" />
+            </div>
+            <div>
+              <label for="profileEmailReadonly" class="block text-xs font-semibold text-slate-700 mb-1">Work Email</label>
+              <input id="profileEmailReadonly" type="email" disabled class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-slate-100 text-slate-500 cursor-not-allowed" />
+            </div>
+            <div class="flex justify-end pt-1">
+              <button type="submit" id="profileSaveBtn" class="px-4 py-2 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-xs font-semibold transition cursor-pointer">Save Username</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Sub-tab 2: Password / Security -->
+        <div id="acctTab-security" class="acct-tab-pane hidden space-y-4">
+          <form id="changePasswordForm" onsubmit="handleChangePassword(event)" class="space-y-3">
+            <div id="pwdChangeError" class="hidden rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700 font-medium"></div>
+            <div id="pwdChangeSuccess" class="hidden rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs text-emerald-700 font-medium"></div>
+            <div>
+              <label for="pwdCurrent" class="block text-xs font-semibold text-slate-700 mb-1">Current Password *</label>
+              <div class="relative">
+                <input id="pwdCurrent" required type="password" autocomplete="current-password" placeholder="Enter current password" class="w-full pl-3 pr-10 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-tealbrand focus:outline-none" />
+                <button type="button" onclick="toggleFieldPasswordVisibility('pwdCurrent', this)" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer" title="Show password" aria-label="Show password">
+                  <svg class="w-4 h-4 eye-show" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="w-4 h-4 eye-hide hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/></svg>
+                </button>
+              </div>
+            </div>
+            <div>
+              <label for="pwdNew" class="block text-xs font-semibold text-slate-700 mb-1">New Password * <span class="text-slate-400 font-normal">(min 6 characters)</span></label>
+              <div class="relative">
+                <input id="pwdNew" required type="password" minlength="6" autocomplete="new-password" placeholder="Enter new password" class="w-full pl-3 pr-10 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-tealbrand focus:outline-none" />
+                <button type="button" onclick="toggleFieldPasswordVisibility('pwdNew', this)" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer" title="Show password" aria-label="Show password">
+                  <svg class="w-4 h-4 eye-show" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="w-4 h-4 eye-hide hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/></svg>
+                </button>
+              </div>
+            </div>
+            <div>
+              <label for="pwdConfirm" class="block text-xs font-semibold text-slate-700 mb-1">Confirm New Password *</label>
+              <input id="pwdConfirm" required type="password" minlength="6" autocomplete="new-password" placeholder="Re-enter new password" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-tealbrand focus:outline-none" />
+            </div>
+            <div class="flex justify-end pt-1">
+              <button type="submit" id="pwdChangeBtn" class="px-4 py-2 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-xs font-semibold transition cursor-pointer">Update Password</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Sub-tab 3: Cloud Sync -->
+        <div id="acctTab-cloud" class="acct-tab-pane hidden space-y-4">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500 font-semibold uppercase">Connection Status</span>
+              <span id="cloudModalStatusText" class="font-bold text-navy">Checking...</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500 font-semibold uppercase">Signed-in User</span>
+              <span id="cloudModalUserEmail" class="font-semibold text-slate-800 break-all text-right">—</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500 font-semibold uppercase">Role</span>
+              <span id="cloudModalUserRole" class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold uppercase text-[10px]">—</span>
+            </div>
+            <div class="pt-1 border-t border-slate-200">
+              <span class="block text-slate-500 font-semibold uppercase mb-1">Full User ID</span>
+              <code id="cloudModalUserId" class="block bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-700 break-all select-all">—</code>
+            </div>
+            <div class="pt-1">
+              <span class="block text-slate-500 font-semibold uppercase mb-1">Shared Cloud Workspace Path</span>
+              <code id="cloudModalPath" class="block bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-700 break-all">—</code>
+            </div>
           </div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-slate-500 font-semibold uppercase">Role</span>
-            <span id="cloudModalUserRole" class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold uppercase text-[10px]">—</span>
-          </div>
-          <div class="pt-1 border-t border-slate-200">
-            <span class="block text-slate-500 font-semibold uppercase mb-1">Full User ID</span>
-            <code id="cloudModalUserId" class="block bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-700 break-all select-all">—</code>
-          </div>
-          <div class="pt-1">
-            <span class="block text-slate-500 font-semibold uppercase mb-1">Shared Cloud Workspace Path</span>
-            <code id="cloudModalPath" class="block bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-700 break-all">—</code>
+          <div id="cloudOfflineHint" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-amber-900 space-y-1">
+            <p class="font-bold">Self-Hosting Setup Required</p>
+            <p>To sync across your own devices on Netlify or GitHub Pages, paste your Firebase web config into <code>CUSTOM_FIREBASE_CONFIG</code> at the bottom of <code>index.html</code>.</p>
           </div>
         </div>
-        <div id="cloudOfflineHint" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-amber-900 space-y-1">
-          <p class="font-bold">Self-Hosting Setup Required</p>
-          <p>To sync across your own devices on Netlify or GitHub Pages, paste your Firebase web config into <code>CUSTOM_FIREBASE_CONFIG</code> at the bottom of <code>index.html</code>.</p>
-        </div>
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
           <button id="cloudSignOutBtn" onclick="handleSignOut()" class="hidden px-4 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold cursor-pointer">Sign Out</button>
           <button onclick="closeModal('cloudAccountModal')" class="px-4 py-2 rounded-lg bg-navy hover:bg-navy-light text-white text-xs font-semibold cursor-pointer">Close</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Restricted Account Overlay -->
+  <div id="restrictedOverlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden text-center">
+      <div class="px-6 py-5 bg-red-600 text-white">
+        <h3 class="text-base font-bold">Access Restricted</h3>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-sm text-slate-700">Your account has been restricted by the administrator. Please contact your system administrator to restore access.</p>
+        <button onclick="handleSignOut()" class="px-5 py-2.5 rounded-lg bg-navy hover:bg-navy-light text-white text-xs font-semibold cursor-pointer">Sign Out</button>
       </div>
     </div>
   </div>
@@ -1436,12 +1592,12 @@
       return found;
     }
 
-    function saveState(toastMsg = '', syncAll = false) {
+    function saveState(toastMsg = '', syncAll = false, changedField = null) {
       if (window.CloudSync && window.CloudSync.isConnected()) {
         setCloudStatus('syncing', 'Syncing...');
         const op = syncAll
           ? window.CloudSync.saveAllProfiles(workspace.profiles)
-          : window.CloudSync.saveProfile(state);
+          : window.CloudSync.saveProfile(state, changedField);
         op.then(() => {
           updateSaveIndicator();
           if (toastMsg) showToast(toastMsg, 'success');
@@ -1541,21 +1697,591 @@
       }
     }
 
+    // =========================================================================
+    // 2B. ROLE-BASED ACCESS CONTROL (RBAC), ACCOUNT PROFILE & ADMIN PANEL
+    // =========================================================================
+    const ROLE_PRESETS = {
+      admin: {
+        tabs: { dashboard: true, inventory: true, issues: true, pos: true, adjustments: true, data: true },
+        actions: { viewCosts: true, editInventory: true, editIssues: true, editPos: true, editAdjustments: true, deleteRecords: true, manageProjects: true }
+      },
+      operator: {
+        tabs: { dashboard: true, inventory: true, issues: true, pos: true, adjustments: true, data: false },
+        actions: { viewCosts: true, editInventory: false, editIssues: true, editPos: true, editAdjustments: false, deleteRecords: false, manageProjects: false }
+      },
+      viewer: {
+        tabs: { dashboard: true, inventory: true, issues: true, pos: true, adjustments: false, data: false },
+        actions: { viewCosts: false, editInventory: false, editIssues: false, editPos: false, editAdjustments: false, deleteRecords: false, manageProjects: false }
+      }
+    };
+
+    const ACCESS_TAB_META = [
+      { key: 'dashboard', label: 'Dashboard' },
+      { key: 'inventory', label: 'Inventory' },
+      { key: 'issues', label: 'Issue Orders' },
+      { key: 'pos', label: 'PO Tracking' },
+      { key: 'adjustments', label: 'Stock Audits' },
+      { key: 'data', label: 'Data & Backup' }
+    ];
+
+    const ACCESS_ACTION_META = [
+      { key: 'viewCosts', label: 'View Costs (EGP)' },
+      { key: 'editInventory', label: 'Edit Inventory' },
+      { key: 'editIssues', label: 'Issue Orders' },
+      { key: 'editPos', label: 'Create / Receive POs' },
+      { key: 'editAdjustments', label: 'Stock Audits' },
+      { key: 'deleteRecords', label: 'Delete Records' },
+      { key: 'manageProjects', label: 'Manage Projects' }
+    ];
+
+    function normalizeEmailKey(email) {
+      return String(email || '').trim().toLowerCase();
+    }
+
+    function buildRoleAccess(role = 'operator', overrides = {}) {
+      const safeRole = ROLE_PRESETS[role] ? role : (role === 'custom' ? 'operator' : 'operator');
+      const preset = ROLE_PRESETS[safeRole];
+      return {
+        email: normalizeEmailKey(overrides.email || ''),
+        displayName: String(overrides.displayName || ''),
+        uid: String(overrides.uid || ''),
+        role: role === 'custom' ? 'custom' : safeRole,
+        disabled: Boolean(overrides.disabled),
+        tabs: { ...preset.tabs, ...(overrides.tabs || {}) },
+        actions: { ...preset.actions, ...(overrides.actions || {}) },
+        lastLoginAt: overrides.lastLoginAt || '',
+        createdAt: overrides.createdAt || new Date().toISOString(),
+        updatedAt: overrides.updatedAt || new Date().toISOString()
+      };
+    }
+
+    let allUserRoles = [];
+    let currentUserAccess = buildRoleAccess('admin');
+    let selectedActionMaterialIds = new Set();
+
+    function getRoleDisplayLabel(role) {
+      if (role === 'admin') return 'Admin';
+      if (role === 'operator') return 'Operator';
+      if (role === 'viewer') return 'Viewer';
+      if (role === 'custom') return 'Custom';
+      return 'Team';
+    }
+
+    function isAdminUser() {
+      const requiresSignIn = Boolean(window.CloudSync?.getStatusInfo?.().requiresSignIn);
+      return !requiresSignIn || currentUserAccess.role === 'admin';
+    }
+
+    function canViewTab(tabName) {
+      if (tabName === 'access') return isAdminUser();
+      if (isAdminUser()) return true;
+      return Boolean(currentUserAccess.tabs?.[tabName]);
+    }
+
+    function hasPermission(actionKey) {
+      if (isAdminUser()) return true;
+      return Boolean(currentUserAccess.actions?.[actionKey]);
+    }
+
+    function applyAccessControlUI() {
+      const restricted = !isAdminUser() && Boolean(currentUserAccess.disabled);
+      const overlay = document.getElementById('restrictedOverlay');
+      if (overlay) {
+        overlay.classList.toggle('hidden', !restricted);
+        overlay.classList.toggle('flex', restricted);
+      }
+
+      document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+        const t = btn.getAttribute('data-tab');
+        btn.classList.toggle('hidden', !canViewTab(t));
+      });
+
+      // Ensure active tab is permitted
+      const activeSection = document.querySelector('.tab-section:not(.hidden)');
+      const activeTabName = activeSection ? activeSection.id.replace('tab-', '') : 'dashboard';
+      if (!canViewTab(activeTabName)) {
+        const fallback = ['dashboard', 'inventory', 'issues', 'pos', 'adjustments', 'data'].find(canViewTab);
+        if (fallback) switchTab(fallback);
+      }
+
+      const canManageProjects = hasPermission('manageProjects');
+      const canViewCosts = hasPermission('viewCosts');
+      const canEditInv = hasPermission('editInventory');
+      const canEditIssues = hasPermission('editIssues');
+      const canEditPos = hasPermission('editPos');
+      const canEditAdj = hasPermission('editAdjustments');
+      const canDelete = hasPermission('deleteRecords');
+
+      const toggleEl = (id, show) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !show);
+      };
+
+      toggleEl('btnManageProjects', canManageProjects);
+      toggleEl('kpiStockValueCard', canViewCosts);
+      toggleEl('dashCatValHeader', canViewCosts);
+      toggleEl('valueChartCard', canViewCosts);
+      toggleEl('dashSpendAnalyticsGrid', canViewCosts);
+      toggleEl('dashCreateSelectedPoBtn', canEditPos);
+      toggleEl('dashActionCheckHeader', canEditPos);
+      toggleEl('dashActionBtnHeader', canEditPos);
+
+      toggleEl('btnAddMaterial', canEditInv);
+      toggleEl('invViewOnlyBadge', !canEditInv);
+      toggleEl('invActionsHeader', canEditInv);
+      toggleEl('invUnitCostHeader', canViewCosts);
+      toggleEl('invStockValHeader', canViewCosts);
+      toggleEl('invCostFilter', canViewCosts);
+
+      toggleEl('btnNewIssueOrder', canEditIssues);
+      toggleEl('btnNewPo', canEditPos);
+      toggleEl('btnNewAdjustment', canEditAdj);
+      toggleEl('adjActionsHeader', canDelete);
+    }
+
     function updateHeaderUserBadge() {
       const badge = document.getElementById('headerUserBadge');
       if (!badge) return;
-      const info = window.CloudSync ? window.CloudSync.getStatusInfo() : { connected: false, email: '', role: '' };
+      const info = window.CloudSync ? window.CloudSync.getStatusInfo() : { connected: false, email: '', displayName: '', role: '' };
       if (info.connected && info.email) {
-        const localPart = info.email.split('@')[0] || 'U';
-        const parts = localPart.split(/[._-]+/).filter(Boolean);
-        const initials = (parts.length >= 2 ? parts[0][0] + parts[1][0] : localPart.slice(0, 2)).toUpperCase();
+        const label = info.displayName || info.email;
+        const sourceForInitials = info.displayName || info.email.split('@')[0] || 'U';
+        const parts = sourceForInitials.split(/[\s._-]+/).filter(Boolean);
+        const initials = (parts.length >= 2 ? parts[0][0] + parts[1][0] : sourceForInitials.slice(0, 2)).toUpperCase();
         document.getElementById('headerUserInitials').textContent = initials;
-        document.getElementById('headerUserEmail').textContent = info.email;
+        document.getElementById('headerUserEmail').textContent = label;
         document.getElementById('headerUserRole').textContent = info.role || 'Team';
         badge.classList.remove('hidden');
       } else {
         badge.classList.add('hidden');
       }
+    }
+
+    function toggleFieldPasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input || !btn) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      const showIcon = btn.querySelector('.eye-show');
+      const hideIcon = btn.querySelector('.eye-hide');
+      if (showIcon) showIcon.classList.toggle('hidden', show);
+      if (hideIcon) hideIcon.classList.toggle('hidden', !show);
+      const label = show ? 'Hide password' : 'Show password';
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
+    }
+
+    function switchAccountModalTab(tab) {
+      document.querySelectorAll('.acct-tab-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-acct-tab') === tab);
+      });
+      document.querySelectorAll('.acct-tab-pane').forEach(p => {
+        p.classList.toggle('hidden', p.id !== `acctTab-${tab}`);
+      });
+    }
+
+    function openAccountModal(initialTab = 'profile') {
+      const info = window.CloudSync ? window.CloudSync.getStatusInfo() : { connected: false, email: '', displayName: '', uid: '', role: '', path: '', isEmailAuth: false, requiresSignIn: false };
+      if (info.requiresSignIn && !info.connected) {
+        openModal('authModal');
+        return;
+      }
+
+      const displayName = info.displayName || (info.email ? info.email.split('@')[0] : 'Workspace User');
+      const src = info.displayName || (info.email ? info.email.split('@')[0] : 'U');
+      const parts = src.split(/[\s._-]+/).filter(Boolean);
+      const initials = (parts.length >= 2 ? parts[0][0] + parts[1][0] : src.slice(0, 2)).toUpperCase();
+
+      const av = document.getElementById('profileAvatarInitials');
+      if (av) av.textContent = initials;
+      const sn = document.getElementById('profileSummaryName');
+      if (sn) sn.textContent = displayName;
+      const sr = document.getElementById('profileSummaryRole');
+      if (sr) sr.textContent = info.connected ? (info.role || 'Team') : 'Offline';
+      const se = document.getElementById('profileSummaryEmail');
+      if (se) se.textContent = info.email || 'Not signed in';
+      const nameInput = document.getElementById('profileDisplayNameInput');
+      if (nameInput) nameInput.value = info.displayName || '';
+      const emailRead = document.getElementById('profileEmailReadonly');
+      if (emailRead) emailRead.value = info.email || '';
+
+      const pMsg = document.getElementById('profileUpdateMsg');
+      if (pMsg) pMsg.classList.add('hidden');
+      const pwdErr = document.getElementById('pwdChangeError');
+      if (pwdErr) pwdErr.classList.add('hidden');
+      const pwdOk = document.getElementById('pwdChangeSuccess');
+      if (pwdOk) pwdOk.classList.add('hidden');
+      const pwdForm = document.getElementById('changePasswordForm');
+      if (pwdForm) pwdForm.reset();
+
+      document.getElementById('cloudModalStatusText').textContent = info.connected ? 'Connected (Live Real-Time Sync)' : 'Offline Session (No Cloud Config)';
+      document.getElementById('cloudModalUserEmail').textContent = info.email || (info.connected ? 'Authenticated Workspace Session' : 'Not signed in');
+      const roleEl = document.getElementById('cloudModalUserRole');
+      if (roleEl) roleEl.textContent = info.connected ? (info.role || 'Team') : '—';
+      document.getElementById('cloudModalUserId').textContent = info.uid || '—';
+      document.getElementById('cloudModalPath').textContent = info.path || '—';
+      document.getElementById('cloudOfflineHint').classList.toggle('hidden', info.connected);
+      document.getElementById('cloudSignOutBtn').classList.toggle('hidden', !info.isEmailAuth);
+
+      switchAccountModalTab(info.isEmailAuth ? initialTab : 'cloud');
+      openModal('cloudAccountModal');
+    }
+
+    function openCloudAccountModal() {
+      openAccountModal('cloud');
+    }
+
+    async function handleUpdateDisplayName(e) {
+      e.preventDefault();
+      const input = document.getElementById('profileDisplayNameInput');
+      const msg = document.getElementById('profileUpdateMsg');
+      const btn = document.getElementById('profileSaveBtn');
+      const newName = input.value.trim();
+      if (!newName) {
+        msg.className = 'rounded-lg px-3 py-2 text-xs font-medium border bg-red-50 border-red-200 text-red-700';
+        msg.textContent = 'Please enter a valid display name.';
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      msg.classList.add('hidden');
+      try {
+        await window.CloudSync.updateDisplayName(newName);
+        currentUserAccess.displayName = newName;
+        updateHeaderUserBadge();
+        document.getElementById('profileSummaryName').textContent = newName;
+        const parts = newName.split(/[\s._-]+/).filter(Boolean);
+        document.getElementById('profileAvatarInitials').textContent = (parts.length >= 2 ? parts[0][0] + parts[1][0] : newName.slice(0, 2)).toUpperCase();
+        msg.className = 'rounded-lg px-3 py-2 text-xs font-medium border bg-emerald-50 border-emerald-200 text-emerald-700';
+        msg.textContent = 'Display name updated successfully!';
+        showToast('Display name updated!', 'success');
+      } catch (err) {
+        msg.className = 'rounded-lg px-3 py-2 text-xs font-medium border bg-red-50 border-red-200 text-red-700';
+        msg.textContent = err?.message || 'Could not update display name.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Username';
+      }
+    }
+
+    async function handleChangePassword(e) {
+      e.preventDefault();
+      const currentPwd = document.getElementById('pwdCurrent').value;
+      const newPwd = document.getElementById('pwdNew').value;
+      const confirmPwd = document.getElementById('pwdConfirm').value;
+      const errBox = document.getElementById('pwdChangeError');
+      const okBox = document.getElementById('pwdChangeSuccess');
+      const btn = document.getElementById('pwdChangeBtn');
+      errBox.classList.add('hidden');
+      okBox.classList.add('hidden');
+
+      if (newPwd.length < 6) {
+        errBox.textContent = 'New password must be at least 6 characters long.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (newPwd !== confirmPwd) {
+        errBox.textContent = 'New password and confirmation do not match.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Updating...';
+      try {
+        await window.CloudSync.changePassword(currentPwd, newPwd);
+        document.getElementById('changePasswordForm').reset();
+        okBox.textContent = 'Password updated successfully! Use your new password next time you sign in.';
+        okBox.classList.remove('hidden');
+        showToast('Password updated!', 'success');
+      } catch (err) {
+        const code = err?.code || '';
+        if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
+          errBox.textContent = 'Your current password is incorrect.';
+        } else if (code === 'auth/weak-password') {
+          errBox.textContent = 'New password is too weak. Use at least 6 characters.';
+        } else if (code === 'auth/too-many-requests') {
+          errBox.textContent = 'Too many attempts. Please wait a moment and try again.';
+        } else {
+          errBox.textContent = err?.message || 'Could not update password.';
+        }
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Update Password';
+      }
+    }
+
+    function buildFirestoreRulesSnippet() {
+      const info = window.CloudSync ? window.CloudSync.getStatusInfo() : { email: '', path: '/artifacts/tala-compound-store/public/data/profiles' };
+      const adminEmail = normalizeEmailKey(info.email || 'admin@company.com');
+      const match = String(info.path || '').match(/\/artifacts\/([^/]+)\//);
+      const activeAppId = match ? match[1] : 'tala-compound-store';
+      return `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email != null;
+    }
+    function userEmail() {
+      return request.auth.token.email.lower();
+    }
+    function roleDoc() {
+      return get(/databases/$(database)/documents/artifacts/${activeAppId}/public/data/userRoles/$(userEmail())).data;
+    }
+    function hasRoleDoc() {
+      return exists(/databases/$(database)/documents/artifacts/${activeAppId}/public/data/userRoles/$(userEmail()));
+    }
+    function isAdmin() {
+      return isSignedIn() && (
+        userEmail() == '${adminEmail}' ||
+        (hasRoleDoc() && roleDoc().role == 'admin' && roleDoc().disabled != true)
+      );
+    }
+    function isActiveUser() {
+      return isSignedIn() && hasRoleDoc() && roleDoc().disabled != true;
+    }
+    function canEditIssues() {
+      return isAdmin() || (isActiveUser() && roleDoc().actions.editIssues == true);
+    }
+    function canEditPos() {
+      return isAdmin() || (isActiveUser() && roleDoc().actions.editPos == true);
+    }
+    function canEditAdj() {
+      return isAdmin() || (isActiveUser() && roleDoc().actions.editAdjustments == true);
+    }
+    function canDelete() {
+      return isAdmin() || (isActiveUser() && roleDoc().actions.deleteRecords == true);
+    }
+
+    match /artifacts/${activeAppId}/public/data/userRoles/{email} {
+      allow read: if isSignedIn();
+      allow create: if isAdmin() || (isSignedIn() && email == userEmail() && request.resource.data.role != 'admin');
+      allow update: if isAdmin() || (
+        isSignedIn() && email == userEmail() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'uid', 'lastLoginAt', 'updatedAt'])
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /artifacts/${activeAppId}/public/data/profiles/{profileId} {
+      allow read: if isAdmin() || isActiveUser();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        isActiveUser() &&
+        (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['issues', 'updatedAt', 'updatedBy']) && canEditIssues()) ||
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pos', 'updatedAt', 'updatedBy']) && canEditPos()) ||
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['adjustments', 'updatedAt', 'updatedBy']) && canEditAdj())
+        )
+      );
+    }
+  }
+}`;
+    }
+
+    function copyFirestoreRulesSnippet() {
+      const text = buildFirestoreRulesSnippet();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Firestore rules copied to clipboard!', 'success')).catch(() => showToast('Select the rules box and copy manually.', 'info'));
+      } else {
+        showToast('Select the rules box and copy manually.', 'info');
+      }
+    }
+
+    function renderAccessControlTab() {
+      const container = document.getElementById('accessUsersContainer');
+      const rulesPre = document.getElementById('firestoreRulesSnippet');
+      if (rulesPre) rulesPre.textContent = buildFirestoreRulesSnippet();
+      if (!container) return;
+
+      if (!isAdminUser()) {
+        container.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-500 text-sm">Only administrators can view or manage team access permissions.</div>`;
+        return;
+      }
+
+      const myEmail = normalizeEmailKey(window.CloudSync?.getStatusInfo?.().email || '');
+      const sorted = [...allUserRoles].sort((a, b) => {
+        if (a.role === 'admin' && b.role !== 'admin') return -1;
+        if (b.role === 'admin' && a.role !== 'admin') return 1;
+        return a.email.localeCompare(b.email);
+      });
+
+      if (!sorted.length) {
+        container.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-400 text-sm">No team user records found yet. Add a user email above or have your team sign in once.</div>`;
+        return;
+      }
+
+      container.innerHTML = sorted.map(u => {
+        const isSelf = myEmail && normalizeEmailKey(u.email) === myEmail;
+        const nameLabel = u.displayName || u.email.split('@')[0];
+        const parts = nameLabel.split(/[\s._-]+/).filter(Boolean);
+        const initials = (parts.length >= 2 ? parts[0][0] + parts[1][0] : nameLabel.slice(0, 2)).toUpperCase();
+        const roleBadgeCls = u.role === 'admin'
+          ? 'bg-blue-100 text-blue-700'
+          : u.role === 'viewer'
+            ? 'bg-slate-200 text-slate-700'
+            : 'bg-emerald-100 text-emerald-700';
+
+        return `
+          <div class="bg-white rounded-xl border ${u.disabled ? 'border-red-300 ring-1 ring-red-200' : 'border-slate-200'} shadow-sm overflow-hidden">
+            <div class="px-5 py-4 ${u.disabled ? 'bg-red-50/70 border-b border-red-200' : 'bg-slate-50 border-b border-slate-200'} flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full ${u.role === 'admin' ? 'bg-navy' : 'bg-tealbrand'} text-white text-xs font-extrabold flex items-center justify-center shrink-0">${escapeHtml(initials)}</div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm font-bold text-navy truncate">${escapeHtml(nameLabel)}</span>
+                    ${isSelf ? '<span class="px-1.5 py-0.5 rounded bg-navy text-white text-[10px] font-bold uppercase">You</span>' : ''}
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${roleBadgeCls}">${escapeHtml(getRoleDisplayLabel(u.role))}</span>
+                    ${u.disabled ? '<span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold uppercase">Restricted</span>' : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold uppercase">Active</span>'}
+                  </div>
+                  <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(u.email)}${u.lastLoginAt ? ` &bull; Last login: ${escapeHtml(String(u.lastLoginAt).slice(0, 16).replace('T', ' '))}` : ''}</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <select ${isSelf ? 'disabled title="You cannot demote your own admin account"' : ''} onchange="updateUserRolePreset('${escapeHtml(u.email)}', this.value)" class="text-xs font-semibold rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white disabled:opacity-50 disabled:cursor-not-allowed">
+                  <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin (Full Access)</option>
+                  <option value="operator" ${u.role === 'operator' ? 'selected' : ''}>Limited Operator</option>
+                  <option value="viewer" ${u.role === 'viewer' ? 'selected' : ''}>Read-Only Viewer</option>
+                  ${u.role === 'custom' ? '<option value="custom" selected>Custom</option>' : ''}
+                </select>
+                ${!isSelf ? `
+                  <button type="button" onclick="toggleUserDisabled('${escapeHtml(u.email)}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${u.disabled ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200'}">
+                    ${u.disabled ? 'Enable Account' : 'Restrict Account'}
+                  </button>
+                  <button type="button" onclick="deleteUserRoleEntry('${escapeHtml(u.email)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold cursor-pointer">Remove</button>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="p-5 grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
+              <div>
+                <p class="font-bold text-slate-600 uppercase tracking-wider text-[11px] mb-2">Visible Tabs</p>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  ${ACCESS_TAB_META.map(t => `
+                    <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 bg-slate-50/50 ${isSelf || u.role === 'admin' ? 'opacity-70' : 'cursor-pointer hover:bg-slate-50'}">
+                      <input type="checkbox" ${u.tabs?.[t.key] ? 'checked' : ''} ${isSelf || u.role === 'admin' ? 'disabled' : ''} onchange="toggleUserPermission('${escapeHtml(u.email)}', 'tabs', '${t.key}', this.checked)" class="rounded text-tealbrand focus:ring-tealbrand" />
+                      <span class="font-medium text-slate-700">${escapeHtml(t.label)}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+              <div>
+                <p class="font-bold text-slate-600 uppercase tracking-wider text-[11px] mb-2">Allowed Actions</p>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  ${ACCESS_ACTION_META.map(a => `
+                    <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 bg-slate-50/50 ${isSelf || u.role === 'admin' ? 'opacity-70' : 'cursor-pointer hover:bg-slate-50'}">
+                      <input type="checkbox" ${u.actions?.[a.key] ? 'checked' : ''} ${isSelf || u.role === 'admin' ? 'disabled' : ''} onchange="toggleUserPermission('${escapeHtml(u.email)}', 'actions', '${a.key}', this.checked)" class="rounded text-tealbrand focus:ring-tealbrand" />
+                      <span class="font-medium text-slate-700">${escapeHtml(a.label)}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function handleAddUserRole(e) {
+      e.preventDefault();
+      if (!isAdminUser()) return;
+      const email = normalizeEmailKey(document.getElementById('newRoleEmail').value);
+      const displayName = document.getElementById('newRoleName').value.trim();
+      const preset = document.getElementById('newRolePreset').value;
+      if (!email || !email.includes('@')) {
+        showToast('Enter a valid email address.', 'error');
+        return;
+      }
+      const existing = allUserRoles.find(u => normalizeEmailKey(u.email) === email);
+      const roleDoc = buildRoleAccess(preset, {
+        email,
+        displayName: displayName || existing?.displayName || '',
+        uid: existing?.uid || '',
+        disabled: false,
+        lastLoginAt: existing?.lastLoginAt || '',
+        createdAt: existing?.createdAt || new Date().toISOString()
+      });
+      try {
+        await window.CloudSync.saveUserRole(roleDoc);
+        document.getElementById('addUserRoleForm').reset();
+        showToast(`Saved ${getRoleDisplayLabel(preset)} access for ${email}`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Could not save user permissions.', 'error');
+      }
+    }
+
+    async function updateUserRolePreset(email, preset) {
+      if (!isAdminUser() || !ROLE_PRESETS[preset]) return;
+      const myEmail = normalizeEmailKey(window.CloudSync?.getStatusInfo?.().email || '');
+      if (normalizeEmailKey(email) === myEmail && preset !== 'admin') {
+        showToast('You cannot demote your own admin account.', 'error');
+        renderAccessControlTab();
+        return;
+      }
+      const existing = allUserRoles.find(u => normalizeEmailKey(u.email) === normalizeEmailKey(email));
+      if (!existing) return;
+      const updated = buildRoleAccess(preset, {
+        ...existing,
+        tabs: { ...ROLE_PRESETS[preset].tabs },
+        actions: { ...ROLE_PRESETS[preset].actions }
+      });
+      try {
+        await window.CloudSync.saveUserRole(updated);
+        showToast(`Updated ${email} to ${getRoleDisplayLabel(preset)}`, 'success');
+      } catch (err) {
+        showToast('Failed to update user role.', 'error');
+      }
+    }
+
+    async function toggleUserPermission(email, group, key, enabled) {
+      if (!isAdminUser()) return;
+      const existing = allUserRoles.find(u => normalizeEmailKey(u.email) === normalizeEmailKey(email));
+      if (!existing) return;
+      const updated = {
+        ...existing,
+        role: 'custom',
+        tabs: { ...(existing.tabs || {}) },
+        actions: { ...(existing.actions || {}) },
+        updatedAt: new Date().toISOString()
+      };
+      updated[group][key] = Boolean(enabled);
+      try {
+        await window.CloudSync.saveUserRole(updated);
+        showToast(`Updated permission for ${email}`, 'success');
+      } catch (err) {
+        showToast('Failed to update permission.', 'error');
+      }
+    }
+
+    async function toggleUserDisabled(email) {
+      if (!isAdminUser()) return;
+      const myEmail = normalizeEmailKey(window.CloudSync?.getStatusInfo?.().email || '');
+      if (normalizeEmailKey(email) === myEmail) return;
+      const existing = allUserRoles.find(u => normalizeEmailKey(u.email) === normalizeEmailKey(email));
+      if (!existing) return;
+      const updated = { ...existing, disabled: !existing.disabled, updatedAt: new Date().toISOString() };
+      try {
+        await window.CloudSync.saveUserRole(updated);
+        showToast(`${email} ${updated.disabled ? 'restricted' : 're-enabled'}`, 'success');
+      } catch (err) {
+        showToast('Failed to update account status.', 'error');
+      }
+    }
+
+    function deleteUserRoleEntry(email) {
+      if (!isAdminUser()) return;
+      const myEmail = normalizeEmailKey(window.CloudSync?.getStatusInfo?.().email || '');
+      if (normalizeEmailKey(email) === myEmail) return;
+      showConfirm('Remove Access Record', `Remove the access record for ${email}? If they still have a Firebase login, they will be assigned default Operator permissions next time they sign in.`, async () => {
+        try {
+          await window.CloudSync.deleteUserRole(normalizeEmailKey(email));
+          showToast(`Removed access record for ${email}`, 'success');
+        } catch (err) {
+          showToast('Failed to remove access record.', 'error');
+        }
+      });
     }
 
     async function handleForgotPassword() {
@@ -1645,20 +2371,7 @@
     }
 
     function openCloudAccountModal() {
-      const info = window.CloudSync ? window.CloudSync.getStatusInfo() : { connected: false, email: '', uid: '', role: '', path: '', isEmailAuth: false, requiresSignIn: false };
-      if (info.requiresSignIn && !info.connected) {
-        openModal('authModal');
-        return;
-      }
-      document.getElementById('cloudModalStatusText').textContent = info.connected ? 'Connected (Live Real-Time Sync)' : 'Offline Session (No Cloud Config)';
-      document.getElementById('cloudModalUserEmail').textContent = info.email || (info.connected ? 'Authenticated Workspace Session' : 'Not signed in');
-      const roleEl = document.getElementById('cloudModalUserRole');
-      if (roleEl) roleEl.textContent = info.connected ? (info.role || 'Team') : '—';
-      document.getElementById('cloudModalUserId').textContent = info.uid || '—';
-      document.getElementById('cloudModalPath').textContent = info.path || '—';
-      document.getElementById('cloudOfflineHint').classList.toggle('hidden', info.connected);
-      document.getElementById('cloudSignOutBtn').classList.toggle('hidden', !info.isEmailAuth);
-      openModal('cloudAccountModal');
+      openAccountModal('cloud');
     }
 
     // =========================================================================
@@ -1829,6 +2542,10 @@
     // 5. NAVIGATION & PROFILE MANAGEMENT
     // =========================================================================
     function switchTab(tabName) {
+      if (!canViewTab(tabName)) {
+        showToast('You do not have access to this section.', 'error');
+        return;
+      }
       document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       const target = document.getElementById('tab-' + tabName);
@@ -1841,6 +2558,7 @@
       if (tabName === 'issues') renderIssues();
       if (tabName === 'pos') renderPos();
       if (tabName === 'adjustments') renderAdjustments();
+      if (tabName === 'access') renderAccessControlTab();
     }
 
     function renderProfileUI() {
@@ -1869,6 +2587,10 @@
     }
 
     function openProfileModal() {
+      if (!hasPermission('manageProjects')) {
+        showToast('Only administrators can manage projects.', 'error');
+        return;
+      }
       document.getElementById('newProfileForm').reset();
       renderProfilesList();
       openModal('profileModal');
@@ -1900,6 +2622,10 @@
 
     function createProfile(e) {
       e.preventDefault();
+      if (!hasPermission('manageProjects')) {
+        showToast('Only administrators can create projects.', 'error');
+        return;
+      }
       const name = document.getElementById('newProfName').value.trim();
       const siteCode = document.getElementById('newProfCode').value.trim().toUpperCase();
       const template = document.getElementById('newProfTemplate').value;
@@ -1928,6 +2654,10 @@
     }
 
     function renameProfile(profId) {
+      if (!hasPermission('manageProjects')) {
+        showToast('Only administrators can rename projects.', 'error');
+        return;
+      }
       const prof = workspace.profiles.find(p => p.id === profId);
       if (!prof) return;
       const inputHtml = `
@@ -1952,6 +2682,10 @@
     }
 
     function deleteProfile(profId) {
+      if (!hasPermission('manageProjects')) {
+        showToast('Only administrators can delete projects.', 'error');
+        return;
+      }
       if (workspace.profiles.length <= 1) return;
       const prof = workspace.profiles.find(p => p.id === profId);
       if (!prof) return;
@@ -1980,6 +2714,7 @@
     }
 
     function renderAll() {
+      applyAccessControlUI();
       renderProfileUI();
       populateLocationFilter();
       renderDashboard();
@@ -1987,6 +2722,8 @@
       renderIssues();
       renderPos();
       renderAdjustments();
+      const accessSection = document.getElementById('tab-access');
+      if (accessSection && !accessSection.classList.contains('hidden')) renderAccessControlTab();
       updateSaveIndicator();
     }
 
@@ -2030,13 +2767,16 @@
         };
       });
 
+      const canViewCosts = hasPermission('viewCosts');
+      const canEditPos = hasPermission('editPos');
+
       document.getElementById('dashCatSummaryBody').innerHTML = catStats.map(c => `
         <tr class="hover:bg-slate-50">
           <td class="px-4 py-2.5 font-medium text-navy">${escapeHtml(c.category)}</td>
           <td class="px-3 py-2.5 text-right text-slate-700">${fmtNum(c.items)}</td>
           <td class="px-3 py-2.5 text-right font-semibold ${c.critical > 0 ? 'text-red-600' : 'text-slate-400'}">${fmtNum(c.critical)}</td>
           <td class="px-3 py-2.5 text-right font-semibold ${c.reorder > 0 ? 'text-amber-600' : 'text-slate-400'}">${fmtNum(c.reorder)}</td>
-          <td class="px-4 py-2.5 text-right font-semibold text-navy">${fmtCurrency(c.value)}</td>
+          ${canViewCosts ? `<td class="px-4 py-2.5 text-right font-semibold text-navy">${fmtCurrency(c.value)}</td>` : ''}
         </tr>
       `).join('');
 
@@ -2109,30 +2849,100 @@
         return a.id.localeCompare(b.id);
       });
 
+      const validActionIds = new Set(actionItems.map(i => i.id));
+      selectedActionMaterialIds.forEach(id => {
+        if (!validActionIds.has(id)) selectedActionMaterialIds.delete(id);
+      });
+
+      const actionColSpan = canEditPos ? 11 : 9;
       const actionBody = document.getElementById('dashActionBody');
       if (!actionItems.length) {
-        actionBody.innerHTML = `<tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">No items require action for the selected filters.</td></tr>`;
+        actionBody.innerHTML = `<tr><td colspan="${actionColSpan}" class="px-4 py-8 text-center text-slate-400">No items require action for the selected filters.</td></tr>`;
       } else {
-        actionBody.innerHTML = actionItems.map(item => `
-          <tr class="hover:bg-slate-50 ${item.criticality === 'Essential' ? 'bg-red-50/30' : ''}">
-            <td class="px-4 py-2.5 font-semibold text-navy whitespace-nowrap">
-              ${escapeHtml(item.id)}
-              ${item.criticality === 'Essential' ? '<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-600 text-white uppercase">Essential</span>' : ''}
-            </td>
-            <td class="px-4 py-2.5 text-slate-600">${escapeHtml(item.category)}</td>
-            <td class="px-4 py-2.5 text-slate-800">${escapeHtml(item.description || '—')}</td>
-            <td class="px-3 py-2.5 text-right font-bold ${item.currentStock <= 0 ? 'text-red-600' : 'text-amber-700'}">${fmtNum(item.currentStock)}</td>
-            <td class="px-3 py-2.5 text-right text-slate-600">${fmtNum(item.minStock)}</td>
-            <td class="px-3 py-2.5 text-right font-semibold ${item.qtyOnOrder > 0 ? 'text-blue-700' : 'text-slate-400'}">${fmtNum(item.qtyOnOrder)}</td>
-            <td class="px-3 py-2.5 text-center">${badgeHtml(item.alertStatus)}</td>
-            <td class="px-3 py-2.5 text-right font-medium text-slate-700">${fmtNum(item.reorderQty)}</td>
-            <td class="px-4 py-2.5 text-slate-600">${escapeHtml(item.supplier || '—')}</td>
-            <td class="px-4 py-2.5 text-right">
-              <button onclick="createPoForMaterial('${escapeHtml(item.id)}')" class="px-3 py-1.5 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-xs font-medium transition cursor-pointer">Create PO</button>
-            </td>
-          </tr>
-        `).join('');
+        actionBody.innerHTML = actionItems.map(item => {
+          const isChecked = selectedActionMaterialIds.has(item.id);
+          const rowCls = isChecked
+            ? 'bg-teal-50/60'
+            : (item.criticality === 'Essential' ? 'bg-red-50/30' : '');
+          return `
+            <tr class="hover:bg-slate-50 ${rowCls}" data-action-row="${escapeHtml(item.id)}">
+              ${canEditPos ? `
+                <td class="px-3 py-2.5 text-center">
+                  <input type="checkbox" class="dash-action-check rounded border-slate-300 text-tealbrand focus:ring-tealbrand cursor-pointer" data-mat-id="${escapeHtml(item.id)}" ${isChecked ? 'checked' : ''} onchange="toggleActionItemSelection('${escapeHtml(item.id)}', this.checked)" />
+                </td>
+              ` : ''}
+              <td class="px-4 py-2.5 font-semibold text-navy whitespace-nowrap">
+                ${escapeHtml(item.id)}
+                ${item.criticality === 'Essential' ? '<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-600 text-white uppercase">Essential</span>' : ''}
+              </td>
+              <td class="px-4 py-2.5 text-slate-600">${escapeHtml(item.category)}</td>
+              <td class="px-4 py-2.5 text-slate-800">${escapeHtml(item.description || '—')}</td>
+              <td class="px-3 py-2.5 text-right font-bold tabular-nums ${item.currentStock <= 0 ? 'text-red-600' : 'text-amber-700'}">${fmtNum(item.currentStock)}</td>
+              <td class="px-3 py-2.5 text-right text-slate-600 tabular-nums">${fmtNum(item.minStock)}</td>
+              <td class="px-3 py-2.5 text-right font-semibold tabular-nums ${item.qtyOnOrder > 0 ? 'text-blue-700' : 'text-slate-400'}">${fmtNum(item.qtyOnOrder)}</td>
+              <td class="px-3 py-2.5 text-center">${badgeHtml(item.alertStatus)}</td>
+              <td class="px-3 py-2.5 text-right font-medium text-slate-700 tabular-nums">${fmtNum(item.reorderQty)}</td>
+              <td class="px-4 py-2.5 text-slate-600">${escapeHtml(item.supplier || '—')}</td>
+              ${canEditPos ? `
+                <td class="px-4 py-2.5 text-right">
+                  <button onclick="createPoForMaterial('${escapeHtml(item.id)}')" class="px-3 py-1.5 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-xs font-medium transition cursor-pointer whitespace-nowrap">Create PO</button>
+                </td>
+              ` : ''}
+            </tr>
+          `;
+        }).join('');
       }
+      updateActionSelectionUI();
+    }
+
+    function toggleActionItemSelection(materialId, checked) {
+      if (checked) selectedActionMaterialIds.add(materialId);
+      else selectedActionMaterialIds.delete(materialId);
+      const row = document.querySelector(`[data-action-row="${CSS.escape(materialId)}"]`);
+      if (row) row.classList.toggle('bg-teal-50/60', Boolean(checked));
+      updateActionSelectionUI();
+    }
+
+    function toggleSelectAllActionItems(checked) {
+      document.querySelectorAll('.dash-action-check').forEach(cb => {
+        cb.checked = Boolean(checked);
+        const id = cb.getAttribute('data-mat-id');
+        if (checked) selectedActionMaterialIds.add(id);
+        else selectedActionMaterialIds.delete(id);
+        const row = cb.closest('tr');
+        if (row) row.classList.toggle('bg-teal-50/60', Boolean(checked));
+      });
+      updateActionSelectionUI();
+    }
+
+    function updateActionSelectionUI() {
+      const checks = [...document.querySelectorAll('.dash-action-check')];
+      const checkedCount = checks.filter(c => c.checked).length;
+      const selectAll = document.getElementById('dashActionSelectAll');
+      if (selectAll) {
+        selectAll.checked = checks.length > 0 && checkedCount === checks.length;
+        selectAll.indeterminate = checkedCount > 0 && checkedCount < checks.length;
+      }
+      const btn = document.getElementById('dashCreateSelectedPoBtn');
+      if (btn) {
+        btn.textContent = `Create PO for Selected (${selectedActionMaterialIds.size})`;
+        btn.disabled = selectedActionMaterialIds.size === 0;
+      }
+    }
+
+    function createPoForSelectedMaterials() {
+      if (!hasPermission('editPos')) {
+        showToast('You do not have permission to create purchase orders.', 'error');
+        return;
+      }
+      const computed = computeInventory();
+      const selectedItems = computed.filter(i => selectedActionMaterialIds.has(i.id));
+      if (!selectedItems.length) {
+        showToast('Select at least one material to create a PO.', 'info');
+        return;
+      }
+      switchTab('pos');
+      openPoModal(null, selectedItems);
     }
 
     function renderDashboardCharts(catStats) {
@@ -2199,6 +3009,10 @@
     }
 
     function removeEmptySkus() {
+      if (!hasPermission('editInventory')) {
+        showToast('You do not have permission to modify Inventory Master.', 'error');
+        return;
+      }
       const computed = computeInventory();
       const emptyIds = new Set(computed.filter(isEmptyPlaceholderSku).map(i => i.id));
       if (!emptyIds.size) {
@@ -2221,9 +3035,11 @@
       const costF = document.getElementById('invCostFilter').value;
       const loc = document.getElementById('invLocFilter').value;
 
+      const canEditInv = hasPermission('editInventory');
+      const canViewCosts = hasPermission('viewCosts');
       const emptyCount = computed.filter(isEmptyPlaceholderSku).length;
       const cleanBtn = document.getElementById('btnCleanEmptySkus');
-      if (emptyCount > 0) {
+      if (canEditInv && emptyCount > 0) {
         cleanBtn.textContent = `Clean ${emptyCount} Empty SKU${emptyCount > 1 ? 's' : ''}`;
         cleanBtn.classList.remove('hidden');
       } else {
@@ -2234,8 +3050,8 @@
         if (cat !== 'ALL' && i.category !== cat) return false;
         if (status !== 'ALL' && i.alertStatus !== status) return false;
         if (crit !== 'ALL' && i.criticality !== crit) return false;
-        if (costF === 'ZERO' && i.unitCost > 0) return false;
-        if (costF === 'PRICED' && i.unitCost <= 0) return false;
+        if (canViewCosts && costF === 'ZERO' && i.unitCost > 0) return false;
+        if (canViewCosts && costF === 'PRICED' && i.unitCost <= 0) return false;
         if (loc !== 'ALL' && i.location !== loc) return false;
         if (q) {
           const hay = `${i.id} ${i.description} ${i.subcategory} ${i.supplier} ${i.notes}`.toLowerCase();
@@ -2246,9 +3062,10 @@
 
       document.getElementById('invCountLabel').textContent = `Showing ${filtered.length} of ${computed.length} materials`;
 
+      const invColSpan = 18 + (canViewCosts ? 2 : 0) + (canEditInv ? 1 : 0);
       const tbody = document.getElementById('invTableBody');
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="21" class="px-4 py-8 text-center text-slate-400">No materials match your filters.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${invColSpan}" class="px-4 py-8 text-center text-slate-400">No materials match your filters.</td></tr>`;
         return;
       }
 
@@ -2275,19 +3092,25 @@
           <td class="px-3 py-2.5 text-slate-500">${escapeHtml(i.lastIssueDate || '—')}</td>
           <td class="px-3 py-2.5 text-slate-500">${escapeHtml(i.lastPoDate || '—')}</td>
           <td class="px-3 py-2.5 text-slate-600">${escapeHtml(i.supplier || '—')}</td>
-          <td class="px-3 py-2.5 text-right ${i.unitCost <= 0 ? 'text-amber-600 font-semibold' : 'text-slate-600'}">${fmtCurrency(i.unitCost)}</td>
-          <td class="px-3 py-2.5 text-right font-semibold text-navy">${fmtCurrency(i.stockValue)}</td>
-          <td class="px-3 py-2.5 text-right space-x-1">
-            <button onclick="openMaterialModal('${escapeHtml(i.id)}')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium cursor-pointer">Edit</button>
-            <button onclick="openIssueModal(null, '${escapeHtml(i.id)}')" class="px-2 py-1 rounded bg-teal-50 hover:bg-teal-100 text-tealbrand text-xs font-medium cursor-pointer">Issue</button>
-            <button onclick="openAdjustmentModal('${escapeHtml(i.id)}')" class="px-2 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-medium cursor-pointer">Adj</button>
-            <button onclick="deleteMaterial('${escapeHtml(i.id)}')" class="px-2 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 text-xs font-medium cursor-pointer">Del</button>
-          </td>
+          ${canViewCosts ? `<td class="px-3 py-2.5 text-right ${i.unitCost <= 0 ? 'text-amber-600 font-semibold' : 'text-slate-600'}">${fmtCurrency(i.unitCost)}</td>` : ''}
+          ${canViewCosts ? `<td class="px-3 py-2.5 text-right font-semibold text-navy">${fmtCurrency(i.stockValue)}</td>` : ''}
+          ${canEditInv ? `
+            <td class="px-3 py-2.5 text-right space-x-1">
+              <button onclick="openMaterialModal('${escapeHtml(i.id)}')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium cursor-pointer">Edit</button>
+              <button onclick="openIssueModal(null, '${escapeHtml(i.id)}')" class="px-2 py-1 rounded bg-teal-50 hover:bg-teal-100 text-tealbrand text-xs font-medium cursor-pointer">Issue</button>
+              <button onclick="openAdjustmentModal('${escapeHtml(i.id)}')" class="px-2 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-medium cursor-pointer">Adj</button>
+              <button onclick="deleteMaterial('${escapeHtml(i.id)}')" class="px-2 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 text-xs font-medium cursor-pointer">Del</button>
+            </td>
+          ` : ''}
         </tr>
       `).join('');
     }
 
     function openMaterialModal(editId = null) {
+      if (!hasPermission('editInventory')) {
+        showToast('Inventory Master is view-only for your account.', 'error');
+        return;
+      }
       document.getElementById('materialForm').reset();
       document.getElementById('matOrigId').value = editId || '';
       if (editId) {
@@ -2316,6 +3139,10 @@
 
     function saveMaterial(e) {
       e.preventDefault();
+      if (!hasPermission('editInventory')) {
+        showToast('Inventory Master is view-only for your account.', 'error');
+        return;
+      }
       const origId = document.getElementById('matOrigId').value;
       const newId = document.getElementById('matId').value.trim();
       if (!newId) return;
@@ -2359,6 +3186,10 @@
     }
 
     function deleteMaterial(id) {
+      if (!hasPermission('editInventory')) {
+        showToast('Inventory Master is view-only for your account.', 'error');
+        return;
+      }
       showConfirm('Delete Material', `Delete material ${id} from the Inventory Master?`, () => {
         state.inventory = state.inventory.filter(i => i.id !== id);
         saveState(`Deleted material ${id}`);
@@ -2407,6 +3238,10 @@
         return;
       }
 
+      const canEditIssues = hasPermission('editIssues');
+      const canDelete = hasPermission('deleteRecords');
+      const canViewCosts = hasPermission('viewCosts');
+
       container.innerHTML = filtered.map(iss => {
         const items = iss.items || [];
         const totalQty = items.reduce((s, l) => s + (Number(l.qty) || 0), 0);
@@ -2425,15 +3260,17 @@
                 ${iss.receiverName ? `<span class="text-xs text-slate-500">Receiver: <strong class="text-slate-800">${escapeHtml(iss.receiverName)}</strong></span>` : ''}
                 ${iss.area ? `<span class="text-xs text-slate-500">Area: <strong class="text-slate-700">${escapeHtml(iss.area)}</strong></span>` : ''}
                 <span class="text-xs text-slate-500">Total Qty: <strong class="text-slate-800">${fmtNum(totalQty)}</strong></span>
-                <span class="text-xs text-slate-500">Est. Value: <strong class="text-tealbrand">${fmtCurrency(totalVal)}</strong></span>
+                ${canViewCosts ? `<span class="text-xs text-slate-500">Est. Value: <strong class="text-tealbrand">${fmtCurrency(totalVal)}</strong></span>` : ''}
               </div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <select onchange="updateIssueStatusInline('${escapeHtml(iss.id)}', this.value)" class="text-xs font-semibold rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white focus:ring-2 focus:ring-tealbrand">
-                  ${['Issued','Reserved','Cancelled','Returned'].map(s => `<option value="${s}" ${iss.status === s ? 'selected' : ''}>${s}</option>`).join('')}
-                </select>
+                ${canEditIssues ? `
+                  <select onchange="updateIssueStatusInline('${escapeHtml(iss.id)}', this.value)" class="text-xs font-semibold rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white focus:ring-2 focus:ring-tealbrand">
+                    ${['Issued','Reserved','Cancelled','Returned'].map(s => `<option value="${s}" ${iss.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                  </select>
+                ` : `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700">${escapeHtml(iss.status)}</span>`}
                 <button onclick="printIssueVoucher('${escapeHtml(iss.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium cursor-pointer">Print Voucher</button>
-                <button onclick="openIssueModal('${escapeHtml(iss.id)}')" class="px-3 py-1.5 rounded-lg bg-navy hover:bg-navy-light text-white text-xs font-medium cursor-pointer">Edit Items</button>
-                <button onclick="deleteIssue('${escapeHtml(iss.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-medium cursor-pointer">Del</button>
+                ${canEditIssues ? `<button onclick="openIssueModal('${escapeHtml(iss.id)}')" class="px-3 py-1.5 rounded-lg bg-navy hover:bg-navy-light text-white text-xs font-medium cursor-pointer">Edit Items</button>` : ''}
+                ${canDelete ? `<button onclick="deleteIssue('${escapeHtml(iss.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-medium cursor-pointer">Del</button>` : ''}
               </div>
             </div>
             <div class="overflow-x-auto">
@@ -2470,7 +3307,7 @@
                         <td class="px-3 py-2 text-slate-500 truncate">${escapeHtml(m.category || '—')}</td>
                         <td class="px-3 py-2 text-right font-semibold text-slate-800 tabular-nums">${fmtNum(l.qty)}</td>
                         <td class="px-3 py-2 text-slate-500 truncate">${escapeHtml(m.unit || 'pcs')}</td>
-                        <td class="px-3 py-2 text-right text-slate-700 tabular-nums">${fmtCurrency(lineVal)}</td>
+                        <td class="px-3 py-2 text-right text-slate-700 tabular-nums">${canViewCosts ? fmtCurrency(lineVal) : '—'}</td>
                         <td class="px-5 py-2 text-right font-bold tabular-nums ${deducted > 0 ? 'text-amber-700' : 'text-slate-400'}">${deducted > 0 ? '-' + fmtNum(deducted) : '0'}</td>
                       </tr>
                     `;
@@ -2485,6 +3322,10 @@
     }
 
     function openIssueModal(editId = null, prefillMaterialId = null) {
+      if (!hasPermission('editIssues')) {
+        showToast('You do not have permission to create or edit issue orders.', 'error');
+        return;
+      }
       document.getElementById('issueForm').reset();
       document.getElementById('issEditId').value = editId || '';
       document.getElementById('issItemsBody').innerHTML = '';
@@ -2625,6 +3466,10 @@
 
     function saveIssue(e) {
       e.preventDefault();
+      if (!hasPermission('editIssues')) {
+        showToast('You do not have permission to create or edit issue orders.', 'error');
+        return;
+      }
       const rows = [...document.querySelectorAll('#issItemsBody tr')];
       const items = rows.map(tr => ({
         materialId: tr.querySelector('.iss-line-mat').value,
@@ -2659,27 +3504,35 @@
       if (editId) {
         const idx = state.issues.findIndex(i => i.id === editId);
         if (idx !== -1) state.issues[idx] = record;
-        saveState(`Updated issue order ${record.orderNo}`);
+        saveState(`Updated issue order ${record.orderNo}`, false, 'issues');
       } else {
         state.issues.push(record);
-        saveState(`Created issue order ${record.orderNo}`);
+        saveState(`Created issue order ${record.orderNo}`, false, 'issues');
       }
       closeModal('issueModal');
       renderAll();
     }
 
     function updateIssueStatusInline(id, newStatus) {
+      if (!hasPermission('editIssues')) {
+        showToast('You do not have permission to update issue orders.', 'error');
+        return;
+      }
       const iss = state.issues.find(i => i.id === id);
       if (!iss) return;
       iss.status = newStatus;
-      saveState(`Issue ${iss.orderNo} status changed to ${newStatus}`);
+      saveState(`Issue ${iss.orderNo} status changed to ${newStatus}`, false, 'issues');
       renderAll();
     }
 
     function deleteIssue(id) {
+      if (!hasPermission('deleteRecords')) {
+        showToast('Only authorized users can delete issue orders.', 'error');
+        return;
+      }
       showConfirm('Delete Issue Order', 'Delete this issue order? Stock levels will recalculate automatically.', () => {
         state.issues = state.issues.filter(i => i.id !== id);
-        saveState('Issue order deleted');
+        saveState('Issue order deleted', false, 'issues');
         renderAll();
       });
     }
@@ -2698,9 +3551,13 @@
     }
 
     function createPoForMaterial(materialId) {
+      if (!hasPermission('editPos')) {
+        showToast('You do not have permission to create purchase orders.', 'error');
+        return;
+      }
       const item = state.inventory.find(m => m.id === materialId);
       switchTab('pos');
-      openPoModal(null, item);
+      openPoModal(null, item ? [item] : null);
     }
 
     function renderPos() {
@@ -2727,6 +3584,10 @@
         return;
       }
 
+      const canEditPos = hasPermission('editPos');
+      const canDelete = hasPermission('deleteRecords');
+      const canViewCosts = hasPermission('viewCosts');
+
       container.innerHTML = filtered.map(po => {
         const items = po.items || [];
         const orderedVal = items.reduce((s, l) => s + (Number(l.qtyOrdered) || 0) * (Number(l.unitCost) || 0), 0);
@@ -2743,19 +3604,21 @@
                 <span class="text-xs text-slate-500">Date: <strong class="text-slate-700">${escapeHtml(po.poDate || '—')}</strong></span>
                 <span class="text-xs text-slate-500">Supplier: <strong class="text-slate-800">${escapeHtml(po.supplier || '—')}</strong></span>
                 <span class="text-xs text-slate-500">Items: <strong class="text-slate-800">${items.length}</strong></span>
-                <span class="text-xs text-slate-500">Ordered: <strong class="text-navy">${fmtCurrency(orderedVal)}</strong></span>
-                <span class="text-xs text-slate-500">Received Val: <strong class="text-tealbrand">${fmtCurrency(receivedVal)}</strong></span>
+                ${canViewCosts ? `<span class="text-xs text-slate-500">Ordered: <strong class="text-navy">${fmtCurrency(orderedVal)}</strong></span>` : ''}
+                ${canViewCosts ? `<span class="text-xs text-slate-500">Received Val: <strong class="text-tealbrand">${fmtCurrency(receivedVal)}</strong></span>` : ''}
                 ${po.expectedDelivery ? `<span class="text-xs ${overdue ? 'text-red-700 font-semibold' : 'text-slate-500'}">Exp: <strong>${escapeHtml(po.expectedDelivery)}</strong></span>` : ''}
                 ${po.actualDelivery ? `<span class="text-xs text-slate-500">Actual: <strong class="text-emerald-700">${escapeHtml(po.actualDelivery)}</strong></span>` : ''}
                 ${po.invoiceNo ? `<span class="text-xs text-slate-500">Inv: <strong class="text-slate-700">${escapeHtml(po.invoiceNo)}</strong></span>` : ''}
               </div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <select onchange="updatePoStatusInline('${escapeHtml(po.id)}', this.value)" class="text-xs font-semibold rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white focus:ring-2 focus:ring-tealbrand">
-                  ${['Draft','In Process','Ordered','Partially Received','Delivered','Cancelled'].map(s => `<option value="${s}" ${po.status === s ? 'selected' : ''}>${s}</option>`).join('')}
-                </select>
+                ${canEditPos ? `
+                  <select onchange="updatePoStatusInline('${escapeHtml(po.id)}', this.value)" class="text-xs font-semibold rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white focus:ring-2 focus:ring-tealbrand">
+                    ${['Draft','In Process','Ordered','Partially Received','Delivered','Cancelled'].map(s => `<option value="${s}" ${po.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                  </select>
+                ` : `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700">${escapeHtml(po.status)}</span>`}
                 <button onclick="printPoVoucher('${escapeHtml(po.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium cursor-pointer">Print PO</button>
-                <button onclick="openPoModal('${escapeHtml(po.id)}')" class="px-3 py-1.5 rounded-lg bg-navy hover:bg-navy-light text-white text-xs font-medium cursor-pointer">Edit / Receive Items</button>
-                <button onclick="deletePo('${escapeHtml(po.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-medium cursor-pointer">Del</button>
+                ${canEditPos ? `<button onclick="openPoModal('${escapeHtml(po.id)}')" class="px-3 py-1.5 rounded-lg bg-navy hover:bg-navy-light text-white text-xs font-medium cursor-pointer">Edit / Receive Items</button>` : ''}
+                ${canDelete ? `<button onclick="deletePo('${escapeHtml(po.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-medium cursor-pointer">Del</button>` : ''}
               </div>
             </div>
             <div class="overflow-x-auto">
@@ -2794,8 +3657,8 @@
                         <td class="px-3 py-2 text-right text-slate-700 tabular-nums">${fmtNum(l.qtyOrdered)}</td>
                         <td class="px-3 py-2 text-right font-semibold text-slate-800 tabular-nums">${fmtNum(l.qtyReceived)}</td>
                         <td class="px-3 py-2 text-slate-500 truncate">${escapeHtml(m.unit || 'pcs')}</td>
-                        <td class="px-3 py-2 text-right text-slate-600 tabular-nums">${fmtCurrency(l.unitCost)}</td>
-                        <td class="px-3 py-2 text-right font-medium text-navy tabular-nums">${fmtCurrency(tot)}</td>
+                        <td class="px-3 py-2 text-right text-slate-600 tabular-nums">${canViewCosts ? fmtCurrency(l.unitCost) : '—'}</td>
+                        <td class="px-3 py-2 text-right font-medium text-navy tabular-nums">${canViewCosts ? fmtCurrency(tot) : '—'}</td>
                         <td class="px-5 py-2 text-right font-bold tabular-nums ${added > 0 ? 'text-emerald-700' : 'text-slate-400'}">${added > 0 ? '+' + fmtNum(added) : '0'}</td>
                       </tr>
                     `;
@@ -2809,7 +3672,11 @@
       }).join('');
     }
 
-    function openPoModal(editId = null, prefillItem = null) {
+    function openPoModal(editId = null, prefillItems = null) {
+      if (!hasPermission('editPos')) {
+        showToast('You do not have permission to create or edit purchase orders.', 'error');
+        return;
+      }
       document.getElementById('poForm').reset();
       document.getElementById('poEditId').value = editId || '';
       document.getElementById('poItemsBody').innerHTML = '';
@@ -2828,17 +3695,26 @@
         document.getElementById('poNotes').value = po.notes || '';
         (po.items && po.items.length ? po.items : [{}]).forEach(l => addPoItemRow(l));
       } else {
-        document.getElementById('poModalTitle').textContent = 'New Purchase Order';
+        const prefillList = Array.isArray(prefillItems) ? prefillItems.filter(Boolean) : (prefillItems ? [prefillItems] : []);
+        document.getElementById('poModalTitle').textContent = prefillList.length > 1
+          ? `New Purchase Order (${prefillList.length} Selected Items)`
+          : 'New Purchase Order';
         document.getElementById('poNo').value = getNextPoNo();
         document.getElementById('poDate').value = todayISO();
         document.getElementById('poStatus').value = 'Ordered';
-        if (prefillItem) {
-          document.getElementById('poSupplier').value = prefillItem.supplier || '';
-          addPoItemRow({
-            materialId: prefillItem.id,
-            qtyOrdered: prefillItem.reorderQty || 1,
-            qtyReceived: 0,
-            unitCost: prefillItem.unitCost || 0
+        if (prefillList.length > 0) {
+          const uniqueSuppliers = [...new Set(prefillList.map(it => String(it.supplier || '').trim()).filter(Boolean))];
+          if (uniqueSuppliers.length === 1) document.getElementById('poSupplier').value = uniqueSuppliers[0];
+          prefillList.forEach(item => {
+            const suggestedQty = (Number(item.reorderQty) || 0) > 0
+              ? Number(item.reorderQty)
+              : Math.max(1, (Number(item.minStock) || 1) - Math.max(0, Number(item.currentStock) || 0));
+            addPoItemRow({
+              materialId: item.id,
+              qtyOrdered: suggestedQty,
+              qtyReceived: 0,
+              unitCost: item.unitCost || 0
+            });
           });
         } else {
           addPoItemRow();
@@ -2892,10 +3768,12 @@
       const status = document.getElementById('poStatus').value;
       const notice = document.getElementById('poModalStockNotice');
       const costWrap = document.getElementById('poUpdateCostWrap');
+      const canEditInv = hasPermission('editInventory');
       if (status === 'Delivered') {
         notice.className = 'rounded-lg px-3.5 py-2.5 text-xs border bg-emerald-50 border-emerald-200 text-emerald-900';
         notice.innerHTML = '<strong>Delivered:</strong> Adds each line\'s <em>Qty Received</em> to Inventory stock. Empty received quantities will auto-fill to match Qty Ordered.';
-        costWrap.classList.remove('hidden');
+        costWrap.classList.toggle('hidden', !canEditInv);
+        if (!canEditInv) document.getElementById('poUpdateUnitCost').checked = false;
         document.querySelectorAll('#poItemsBody tr').forEach(tr => {
           const rec = tr.querySelector('.po-line-rec');
           if (!Number(rec.value)) rec.value = tr.querySelector('.po-line-ord').value;
@@ -2904,7 +3782,8 @@
       } else if (status === 'Partially Received') {
         notice.className = 'rounded-lg px-3.5 py-2.5 text-xs border bg-orange-50 border-orange-200 text-orange-900';
         notice.innerHTML = '<strong>Partially Received:</strong> Adds only the exact <em>Qty Received</em> entered on each line to Inventory stock.';
-        costWrap.classList.remove('hidden');
+        costWrap.classList.toggle('hidden', !canEditInv);
+        if (!canEditInv) document.getElementById('poUpdateUnitCost').checked = false;
       } else {
         notice.className = 'rounded-lg px-3.5 py-2.5 text-xs border bg-slate-50 border-slate-200 text-slate-700';
         notice.innerHTML = `<strong>${escapeHtml(status)}:</strong> Adds strictly <strong>0</strong> to Inventory stock. Ordered quantities are preserved for tracking.`;
@@ -2932,6 +3811,10 @@
 
     function savePo(e) {
       e.preventDefault();
+      if (!hasPermission('editPos')) {
+        showToast('You do not have permission to create or edit purchase orders.', 'error');
+        return;
+      }
       const rows = [...document.querySelectorAll('#poItemsBody tr')];
       const items = rows.map(tr => ({
         materialId: tr.querySelector('.po-line-mat').value,
@@ -2961,7 +3844,7 @@
       };
 
       let updatedCosts = 0;
-      if ((status === 'Delivered' || status === 'Partially Received') && document.getElementById('poUpdateUnitCost').checked) {
+      if (hasPermission('editInventory') && (status === 'Delivered' || status === 'Partially Received') && document.getElementById('poUpdateUnitCost').checked) {
         items.forEach(l => {
           if (Number(l.unitCost) > 0) {
             const invItem = state.inventory.find(m => m.id === l.materialId);
@@ -2976,16 +3859,21 @@
       if (editId) {
         const idx = state.pos.findIndex(p => p.id === editId);
         if (idx !== -1) state.pos[idx] = record;
-        saveState(`Updated PO ${record.poNo}${updatedCosts ? ` & updated ${updatedCosts} unit cost(s)` : ''}`);
+        saveState(`Updated PO ${record.poNo}${updatedCosts ? ` & updated ${updatedCosts} unit cost(s)` : ''}`, false, updatedCosts > 0 ? null : 'pos');
       } else {
         state.pos.push(record);
-        saveState(`Created PO ${record.poNo}${updatedCosts ? ` & updated ${updatedCosts} unit cost(s)` : ''}`);
+        selectedActionMaterialIds.clear();
+        saveState(`Created PO ${record.poNo}${updatedCosts ? ` & updated ${updatedCosts} unit cost(s)` : ''}`, false, updatedCosts > 0 ? null : 'pos');
       }
       closeModal('poModal');
       renderAll();
     }
 
     function updatePoStatusInline(id, newStatus) {
+      if (!hasPermission('editPos')) {
+        showToast('You do not have permission to update purchase orders.', 'error');
+        return;
+      }
       const po = state.pos.find(p => p.id === id);
       if (!po) return;
       po.status = newStatus;
@@ -2993,14 +3881,18 @@
         (po.items || []).forEach(l => { if (!Number(l.qtyReceived)) l.qtyReceived = l.qtyOrdered; });
         if (!po.actualDelivery) po.actualDelivery = todayISO();
       }
-      saveState(`PO ${po.poNo} status updated to ${newStatus}`);
+      saveState(`PO ${po.poNo} status updated to ${newStatus}`, false, 'pos');
       renderAll();
     }
 
     function deletePo(id) {
+      if (!hasPermission('deleteRecords')) {
+        showToast('Only authorized users can delete purchase orders.', 'error');
+        return;
+      }
       showConfirm('Delete Purchase Order', 'Delete this purchase order? Received stock from this PO will be reverted.', () => {
         state.pos = state.pos.filter(p => p.id !== id);
-        saveState('Purchase order deleted');
+        saveState('Purchase order deleted', false, 'pos');
         renderAll();
       });
     }
@@ -3036,9 +3928,10 @@
       filtered.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.adjNo || '').localeCompare(a.adjNo || ''));
       document.getElementById('adjCountLabel').textContent = `Showing ${filtered.length} of ${(state.adjustments || []).length} stock adjustments`;
 
+      const canDeleteAdj = hasPermission('deleteRecords');
       const tbody = document.getElementById('adjTableBody');
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">No stock adjustments logged yet. Click "New Stock Adjustment" after a physical count.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${canDeleteAdj ? 10 : 9}" class="px-4 py-8 text-center text-slate-400">No stock adjustments logged yet. Click "New Stock Adjustment" after a physical count.</td></tr>`;
         return;
       }
 
@@ -3056,15 +3949,21 @@
             <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(a.reason)}</span></td>
             <td class="px-4 py-2.5 text-slate-600">${escapeHtml(a.approvedBy || '—')}</td>
             <td class="px-4 py-2.5 text-slate-500 max-w-[200px] truncate" title="${escapeHtml(a.notes)}">${escapeHtml(a.notes || '—')}</td>
-            <td class="px-4 py-2.5 text-right">
-              <button onclick="deleteAdjustment('${escapeHtml(a.id)}')" class="px-2.5 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 text-xs font-medium cursor-pointer">Del</button>
-            </td>
+            ${canDeleteAdj ? `
+              <td class="px-4 py-2.5 text-right">
+                <button onclick="deleteAdjustment('${escapeHtml(a.id)}')" class="px-2.5 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 text-xs font-medium cursor-pointer">Del</button>
+              </td>
+            ` : ''}
           </tr>
         `;
       }).join('');
     }
 
     function openAdjustmentModal(prefillMaterialId = null) {
+      if (!hasPermission('editAdjustments')) {
+        showToast('You do not have permission to log stock adjustments.', 'error');
+        return;
+      }
       document.getElementById('adjustmentForm').reset();
       document.getElementById('adjNo').value = getNextAdjNo();
       document.getElementById('adjDate').value = todayISO();
@@ -3094,6 +3993,10 @@
 
     function saveAdjustment(e) {
       e.preventDefault();
+      if (!hasPermission('editAdjustments')) {
+        showToast('You do not have permission to log stock adjustments.', 'error');
+        return;
+      }
       const materialId = document.getElementById('adjMatId').value;
       const qtyDelta = Number(document.getElementById('adjQtyDelta').value);
       if (!materialId || !qtyDelta) {
@@ -3112,15 +4015,19 @@
         notes: document.getElementById('adjNotes').value.trim()
       };
       state.adjustments.push(rec);
-      saveState(`Logged stock adjustment ${rec.adjNo}`);
+      saveState(`Logged stock adjustment ${rec.adjNo}`, false, 'adjustments');
       closeModal('adjustmentModal');
       renderAll();
     }
 
     function deleteAdjustment(adjId) {
+      if (!hasPermission('deleteRecords')) {
+        showToast('Only authorized users can delete stock adjustments.', 'error');
+        return;
+      }
       showConfirm('Delete Stock Adjustment', 'Delete this audit adjustment? Current stock will recalculate immediately.', () => {
         state.adjustments = (state.adjustments || []).filter(a => a.id !== adjId);
-        saveState('Stock adjustment deleted');
+        saveState('Stock adjustment deleted', false, 'adjustments');
         renderAll();
       });
     }
@@ -3323,6 +4230,11 @@
     }
 
     function handleExcelImport(event) {
+      if (!canViewTab('data')) {
+        showToast('You do not have permission to import data.', 'error');
+        event.target.value = '';
+        return;
+      }
       const file = event.target.files[0];
       if (!file) return;
       const mode = document.querySelector('input[name="excelImportMode"]:checked')?.value || 'merge';
@@ -3596,6 +4508,11 @@
     }
 
     function handleJsonRestore(event) {
+      if (!canViewTab('data')) {
+        showToast('You do not have permission to restore backups.', 'error');
+        event.target.value = '';
+        return;
+      }
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -3633,6 +4550,10 @@
     }
 
     function confirmResetDefault() {
+      if (!canViewTab('data')) {
+        showToast('You do not have permission to reset project data.', 'error');
+        return;
+      }
       showConfirm('Reset Active Project', `Reset "${state.name}" back to the default baseline data?`, () => {
         const fresh = buildDefaultProfile(state.id, state.name, state.siteCode);
         const idx = workspace.profiles.findIndex(p => p.id === state.id);
@@ -3665,6 +4586,10 @@
       signInWithCustomToken,
       signInWithEmailAndPassword,
       sendPasswordResetEmail,
+      updateProfile,
+      updatePassword,
+      reauthenticateWithCredential,
+      EmailAuthProvider,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -3672,6 +4597,7 @@
       getFirestore,
       doc,
       setDoc,
+      updateDoc,
       deleteDoc,
       collection,
       onSnapshot
@@ -3697,6 +4623,7 @@
     let cloudUser = null;
     let cloudUserRole = 'Team';
     let unsubscribeProfiles = null;
+    let unsubscribeUserRoles = null;
     let isSelfHostedEmailMode = false;
 
     function getProfilesCollection() {
@@ -3705,6 +4632,128 @@
 
     function getProfileDocRef(profileId) {
       return doc(db, 'artifacts', appId, 'public', 'data', 'profiles', profileId);
+    }
+
+    function getUserRolesCollection() {
+      return collection(db, 'artifacts', appId, 'public', 'data', 'userRoles');
+    }
+
+    function getUserRoleDocRef(emailKey) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'userRoles', normalizeEmailKey(emailKey));
+    }
+
+    function sanitizeUserRoleForFirestore(roleDoc) {
+      const normalized = buildRoleAccess(roleDoc.role, roleDoc);
+      return {
+        email: normalized.email,
+        displayName: normalized.displayName,
+        uid: normalized.uid,
+        role: normalized.role,
+        disabled: Boolean(normalized.disabled),
+        tabs: { ...normalized.tabs },
+        actions: { ...normalized.actions },
+        lastLoginAt: normalized.lastLoginAt || '',
+        createdAt: normalized.createdAt || new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function startUserRolesListener(user) {
+      if (!user || !db || !user.email) return;
+      if (unsubscribeUserRoles) {
+        unsubscribeUserRoles();
+        unsubscribeUserRoles = null;
+      }
+      const myEmail = normalizeEmailKey(user.email);
+
+      unsubscribeUserRoles = onSnapshot(
+        getUserRolesCollection(),
+        async (snapshot) => {
+          if (snapshot.empty) {
+            // First user ever to sign in becomes Admin automatically!
+            const adminDoc = sanitizeUserRoleForFirestore(buildRoleAccess('admin', {
+              email: myEmail,
+              displayName: user.displayName || myEmail.split('@')[0],
+              uid: user.uid,
+              lastLoginAt: new Date().toISOString()
+            }));
+            allUserRoles = [adminDoc];
+            currentUserAccess = adminDoc;
+            cloudUserRole = getRoleDisplayLabel('admin');
+            try {
+              await setDoc(getUserRoleDocRef(myEmail), adminDoc);
+            } catch (bootErr) {
+              console.error('Error bootstrapping admin userRole:', bootErr);
+            }
+            updateHeaderUserBadge();
+            applyAccessControlUI();
+            renderAll();
+            return;
+          }
+
+          const roles = [];
+          snapshot.forEach((docSnap) => {
+            const d = docSnap.data();
+            if (d) {
+              roles.push(buildRoleAccess(d.role || 'operator', { ...d, email: d.email || docSnap.id }));
+            }
+          });
+          allUserRoles = roles;
+
+          let myEntry = roles.find(r => normalizeEmailKey(r.email) === myEmail);
+          if (!myEntry) {
+            // Fail-closed: any newly added Firebase user gets limited Operator access until Admin promotes/customizes them
+            myEntry = sanitizeUserRoleForFirestore(buildRoleAccess('operator', {
+              email: myEmail,
+              displayName: user.displayName || myEmail.split('@')[0],
+              uid: user.uid,
+              lastLoginAt: new Date().toISOString()
+            }));
+            allUserRoles.push(myEntry);
+            try {
+              await setDoc(getUserRoleDocRef(myEmail), myEntry);
+            } catch (createErr) {
+              console.error('Error creating default operator userRole:', createErr);
+            }
+          } else {
+            // Update basic metadata fields silently if missing/changed (safe under hardened Firestore rules)
+            const nowIso = new Date().toISOString();
+            const needsMetaSync = (!myEntry.uid && user.uid) ||
+              (user.displayName && myEntry.displayName !== user.displayName) ||
+              !myEntry.lastLoginAt ||
+              myEntry.lastLoginAt.slice(0, 10) !== nowIso.slice(0, 10);
+            if (needsMetaSync) {
+              const metaPatch = {
+                uid: user.uid || myEntry.uid || '',
+                lastLoginAt: nowIso,
+                updatedAt: nowIso
+              };
+              if (user.displayName) metaPatch.displayName = user.displayName;
+              setDoc(getUserRoleDocRef(myEmail), metaPatch, { merge: true }).catch(() => {});
+            }
+          }
+
+          currentUserAccess = myEntry;
+          cloudUserRole = getRoleDisplayLabel(myEntry.role);
+          updateHeaderUserBadge();
+          applyAccessControlUI();
+          renderAll();
+          const accessSection = document.getElementById('tab-access');
+          if (accessSection && !accessSection.classList.contains('hidden')) {
+            renderAccessControlTab();
+          }
+        },
+        (error) => {
+          console.error('userRoles onSnapshot error:', error);
+          // Safe fallback: treat as Operator if userRoles cannot be read yet
+          if (!currentUserAccess || currentUserAccess.role !== 'admin') {
+            currentUserAccess = buildRoleAccess('operator', { email: myEmail, displayName: user.displayName || '' });
+            cloudUserRole = getRoleDisplayLabel(currentUserAccess.role);
+            updateHeaderUserBadge();
+            applyAccessControlUI();
+          }
+        }
+      );
     }
 
     function sanitizeProfileForFirestore(prof) {
@@ -3778,8 +4827,10 @@
         return {
           connected: Boolean(db && cloudUser),
           email: cloudUser?.email || '',
+          displayName: cloudUser?.displayName || currentUserAccess?.displayName || '',
           uid: cloudUser?.uid || '',
           role: cloudUser ? cloudUserRole : '',
+          isAdmin: isAdminUser(),
           path: `/artifacts/${appId}/public/data/profiles`,
           isEmailAuth: Boolean(isSelfHostedEmailMode && cloudUser && cloudUser.email),
           requiresSignIn: Boolean(isSelfHostedEmailMode)
@@ -3821,14 +4872,15 @@
             onAuthStateChanged(auth, async (user) => {
               cloudUser = user;
               if (user) {
-                cloudUserRole = 'Team';
+                // Start with fail-closed Operator until Firestore userRoles confirms Admin or custom permissions
+                currentUserAccess = buildRoleAccess('operator', { email: user.email || '', displayName: user.displayName || '', uid: user.uid || '' });
+                cloudUserRole = getRoleDisplayLabel(currentUserAccess.role);
                 try {
                   const tokenResult = await user.getIdTokenResult();
                   const claimRole = tokenResult?.claims?.role;
-                  if (claimRole) {
-                    cloudUserRole = String(claimRole).toLowerCase() === 'admin'
-                      ? 'Admin'
-                      : String(claimRole).charAt(0).toUpperCase() + String(claimRole).slice(1);
+                  if (claimRole && String(claimRole).toLowerCase() === 'admin') {
+                    currentUserAccess = buildRoleAccess('admin', { email: user.email || '', displayName: user.displayName || '', uid: user.uid || '' });
+                    cloudUserRole = 'Admin';
                   }
                 } catch (roleErr) {
                   console.warn('Could not read role claim:', roleErr);
@@ -3836,15 +4888,24 @@
                 closeModal('authModal');
                 setCloudStatus('connected', 'Cloud Connected');
                 updateHeaderUserBadge();
+                applyAccessControlUI();
+                startUserRolesListener(user);
                 startRealtimeListener();
               } else {
                 cloudUserRole = 'Team';
+                allUserRoles = [];
+                currentUserAccess = buildRoleAccess('operator');
+                if (unsubscribeUserRoles) {
+                  unsubscribeUserRoles();
+                  unsubscribeUserRoles = null;
+                }
                 if (unsubscribeProfiles) {
                   unsubscribeProfiles();
                   unsubscribeProfiles = null;
                 }
                 setCloudStatus('offline', 'Sign In Required');
                 updateHeaderUserBadge();
+                applyAccessControlUI();
                 openModal('authModal');
               }
             });
@@ -3856,9 +4917,18 @@
         }
       },
 
-      async saveProfile(prof) {
+      async saveProfile(prof, changedField = null) {
         if (!cloudUser || !db || !prof) return;
-        await setDoc(getProfileDocRef(prof.id), sanitizeProfileForFirestore(prof));
+        const sanitized = sanitizeProfileForFirestore(prof);
+        if (changedField && ['issues', 'pos', 'adjustments'].includes(changedField) && !isAdminUser()) {
+          await updateDoc(getProfileDocRef(prof.id), {
+            [changedField]: sanitized[changedField],
+            updatedAt: sanitized.updatedAt,
+            updatedBy: sanitized.updatedBy
+          });
+          return;
+        }
+        await setDoc(getProfileDocRef(prof.id), sanitized);
       },
 
       async saveAllProfiles(profiles) {
@@ -3869,6 +4939,39 @@
       async deleteProfile(profileId) {
         if (!cloudUser || !db || !profileId) return;
         await deleteDoc(getProfileDocRef(profileId));
+      },
+
+      async saveUserRole(roleDoc) {
+        if (!cloudUser || !db || !roleDoc || !roleDoc.email) return;
+        const sanitized = sanitizeUserRoleForFirestore(roleDoc);
+        await setDoc(getUserRoleDocRef(sanitized.email), sanitized);
+      },
+
+      async deleteUserRole(emailKey) {
+        if (!cloudUser || !db || !emailKey) return;
+        await deleteDoc(getUserRoleDocRef(emailKey));
+      },
+
+      async updateDisplayName(newName) {
+        if (!auth || !auth.currentUser) throw new Error('You must be signed in to update your profile.');
+        await updateProfile(auth.currentUser, { displayName: newName });
+        cloudUser = auth.currentUser;
+        if (db && auth.currentUser.email) {
+          const myEmail = normalizeEmailKey(auth.currentUser.email);
+          await setDoc(getUserRoleDocRef(myEmail), {
+            displayName: newName,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+        }
+      },
+
+      async changePassword(currentPassword, newPassword) {
+        if (!auth || !auth.currentUser || !auth.currentUser.email) {
+          throw new Error('You must be signed in to change your password.');
+        }
+        const credential = EmailAuthProvider.credential(auth.currentUser.email, currentPassword);
+        await reauthenticateWithCredential(auth.currentUser, credential);
+        await updatePassword(auth.currentUser, newPassword);
       },
 
       async signInEmail(email, password) {
@@ -3887,6 +4990,7 @@
         await signOut(auth);
         cloudUser = null;
         cloudUserRole = 'Team';
+        allUserRoles = [];
       }
     };
   </script>
