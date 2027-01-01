@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tala Compound — Maintenance Store</title>
-  <link rel="icon" type="image/png" href="./favicon.png?v=2" />
-  <link rel="shortcut icon" type="image/png" href="./favicon.png?v=2" />
-  <link rel="apple-touch-icon" href="./favicon.png?v=2" />
+  <link rel="icon" type="image/png" href="./favicon.png?v=3" />
+  <link rel="shortcut icon" type="image/png" href="./favicon.png?v=3" />
+  <link rel="apple-touch-icon" href="./favicon.png?v=3" />
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -149,7 +149,7 @@
               <h1 id="headerProjectTitle" class="text-base sm:text-lg font-bold tracking-tight leading-tight">Tala Compound — Maintenance Store</h1>
               <span id="headerSiteCodeBadge" class="hidden px-2 py-0.5 rounded-md bg-white/15 text-[11px] font-semibold text-teal-200 uppercase"></span>
             </div>
-            <p class="text-xs text-slate-300">Facility Management Inventory, Multi-Item Issue Orders &amp; PO Control (EGP)</p>
+            <p class="text-xs text-slate-300">Facility Management Inventory, Multi-Item Issue Orders &amp; PR Control (EGP)</p>
           </div>
         </div>
 
@@ -186,7 +186,7 @@
         <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Dashboard</button>
         <button data-tab="inventory" onclick="switchTab('inventory')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Inventory Master</button>
         <button data-tab="issues" onclick="switchTab('issues')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Issue Orders</button>
-        <button data-tab="pos" onclick="switchTab('pos')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">PO Tracking</button>
+        <button data-tab="pos" onclick="switchTab('pos')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">PR Tracking</button>
         <button data-tab="adjustments" onclick="switchTab('adjustments')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Stock Audits</button>
         <button data-tab="data" onclick="switchTab('data')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Data, Import &amp; Backup</button>
         <button id="tabBtnAccess" data-tab="access" onclick="switchTab('access')" class="tab-btn hidden px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">User Access</button>
@@ -215,7 +215,7 @@
         </div>
         <div class="kpi-card bg-white rounded-xl border border-blue-200 border-t-2 border-t-blue-500 p-4 sm:p-5 shadow-sm">
           <div class="flex items-center justify-between gap-2">
-            <p class="text-xs font-semibold text-blue-700 uppercase tracking-wider">Open / Partial POs</p>
+            <p class="text-xs font-semibold text-blue-700 uppercase tracking-wider">Open / Partial PRs</p>
             <span id="kpiOverdueBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-600 text-white uppercase">0 Overdue</span>
           </div>
           <p id="kpiOpenPos" class="text-2xl font-extrabold text-blue-700 mt-1 tabular-nums">0</p>
@@ -322,7 +322,7 @@
               <option value="Critical">Critical Only</option>
               <option value="Reorder">Reorder Only</option>
             </select>
-            <button id="dashCreateSelectedPoBtn" type="button" onclick="createPoForSelectedMaterials()" disabled class="px-3 py-1.5 rounded-lg bg-tealbrand hover:bg-tealbrand-dark disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap">Create PO for Selected (0)</button>
+            <button id="dashCreateSelectedPoBtn" type="button" onclick="createPoForSelectedMaterials()" disabled class="px-3 py-1.5 rounded-lg bg-tealbrand hover:bg-tealbrand-dark disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap">Create PR for Selected (0)</button>
           </div>
         </div>
         <div class="overflow-x-auto">
@@ -400,7 +400,7 @@
             <span id="invCountLabel">Showing 0 materials</span>
             <span id="invViewOnlyBadge" class="hidden px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[11px] font-semibold">View-Only Access</span>
           </div>
-          <span>Current Stock = Opening + Received POs &minus; Issued + Adjustments</span>
+          <span>Current Stock = Opening + Supplied PRs &minus; Issued + Adjustments</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs sm:text-sm text-left whitespace-nowrap">
@@ -422,7 +422,7 @@
                 <th class="px-3 py-3 font-semibold text-right">Current</th>
                 <th class="px-3 py-3 font-semibold text-center">Alert</th>
                 <th class="px-3 py-3 font-semibold">Last Issue</th>
-                <th class="px-3 py-3 font-semibold">Last PO</th>
+                <th class="px-3 py-3 font-semibold">Last PR</th>
                 <th class="px-3 py-3 font-semibold">Supplier</th>
                 <th id="invUnitCostHeader" class="px-3 py-3 font-semibold text-right">Unit Cost</th>
                 <th id="invStockValHeader" class="px-3 py-3 font-semibold text-right">Stock Value</th>
@@ -480,34 +480,32 @@
       <div id="issListContainer" class="space-y-4"></div>
     </section>
 
-    <!-- ==================== TAB 4: PO TRACKING ==================== -->
+    <!-- ==================== TAB 4: PR TRACKING ==================== -->
     <section id="tab-pos" class="tab-section hidden space-y-4">
       <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5 flex-1">
           <div class="relative flex-1 min-w-[200px] max-w-md">
-            <input id="poSearch" type="text" oninput="renderPos()" placeholder="Search PO No, Supplier, Material ID, Invoice..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-tealbrand" />
+            <input id="poSearch" type="text" oninput="renderPos()" placeholder="Search PR No, Material ID, Ref / Notes..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-tealbrand" />
             <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
           </div>
           <select id="poStatusFilter" onchange="renderPos()" class="text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-tealbrand">
-            <option value="ALL">All PO Statuses</option>
-            <option value="Draft">Draft</option>
-            <option value="In Process">In Process</option>
-            <option value="Ordered">Ordered</option>
-            <option value="Partially Received">Partially Received</option>
-            <option value="Delivered">Delivered</option>
+            <option value="ALL">All PR Statuses</option>
+            <option value="Requested">Requested</option>
+            <option value="Partially Supplied">Partially Supplied</option>
+            <option value="Supplied">Supplied</option>
             <option value="Cancelled">Cancelled</option>
           </select>
         </div>
         <button id="btnNewPo" onclick="openPoModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-sm font-medium shadow-sm transition cursor-pointer shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          New Purchase Order
+          New Purchase Requisition
         </button>
       </div>
 
       <!-- Stock Impact Rule Banner -->
       <div class="bg-blue-50 border border-blue-200 rounded-xl px-4 py-2.5 text-xs text-blue-900 flex flex-wrap items-center justify-between gap-2">
-        <span><strong>PO Stock Rules:</strong> <strong class="text-emerald-700">Delivered</strong> &amp; <strong class="text-amber-700">Partially Received</strong> add received quantities to stock. <strong>Draft, In Process, Ordered &amp; Cancelled</strong> add 0.</span>
-        <span id="poCountLabel" class="font-semibold">0 POs</span>
+        <span><strong>PR Stock Rules:</strong> <strong class="text-emerald-700">Supplied</strong> adds every requested item's full quantity to stock. <strong class="text-amber-700">Partially Supplied</strong> adds only the selected supplied quantities to stock. <strong>Requested &amp; Cancelled</strong> add 0.</span>
+        <span id="poCountLabel" class="font-semibold">0 PRs</span>
       </div>
 
       <div id="poListContainer" class="space-y-4"></div>
@@ -598,7 +596,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
             <div>
               <p class="text-sm font-semibold text-navy">Export Active Project to Excel</p>
-              <p class="text-xs text-slate-500">Exports Inventory, Issue Orders, PO Tracking &amp; Stock Adjustments sheets.</p>
+              <p class="text-xs text-slate-500">Exports Inventory, Issue Orders, PR Tracking &amp; Stock Adjustments sheets.</p>
             </div>
             <button onclick="exportToExcel()" class="px-4 py-2 rounded-lg bg-navy hover:bg-navy-light text-white text-xs font-semibold transition cursor-pointer">Export .xlsx</button>
           </div>
@@ -643,8 +641,8 @@
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
         <h3 class="text-sm font-bold text-navy mb-2">How Real-Time Cloud Sync, Backups &amp; Excel Imports Work</h3>
         <ul class="text-xs text-slate-600 space-y-1.5 list-disc pl-5">
-          <li><strong>Real-Time Multi-Device Sync:</strong> Every edit, issue order, PO update, and stock audit syncs automatically across all connected PCs, tablets, and phones via your shared cloud database.</li>
-          <li><strong>Multi-Item Grouping on Excel Import:</strong> Rows sharing the same <em>Issue Order No.</em> or <em>PO No.</em> are automatically grouped into a single multi-item order.</li>
+          <li><strong>Real-Time Multi-Device Sync:</strong> Every edit, issue order, PR update, and stock audit syncs automatically across all connected PCs, tablets, and phones via your shared cloud database.</li>
+          <li><strong>Multi-Item Grouping on Excel Import:</strong> Rows sharing the same <em>Issue Order No.</em> or <em>PR No.</em> (or legacy <em>PO No.</em>) are automatically grouped into a single multi-item record.</li>
           <li><strong>JSON Snapshots:</strong> Use <strong>Backup All Projects (JSON)</strong> to download a full point-in-time archive of all compound profiles.</li>
         </ul>
       </div>
@@ -673,7 +671,7 @@
           <div>
             <label for="newRolePreset" class="block text-xs font-semibold text-slate-700 mb-1">Role Preset</label>
             <select id="newRolePreset" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-tealbrand focus:outline-none">
-              <option value="operator" selected>Limited Operator (Issue &amp; POs)</option>
+              <option value="operator" selected>Limited Operator (Issue &amp; PRs)</option>
               <option value="viewer">Read-Only Viewer</option>
               <option value="admin">Administrator (Full Access)</option>
             </select>
@@ -915,57 +913,61 @@
     </div>
   </div>
 
-  <!-- 3. Multi-Item Purchase Order Modal -->
+  <!-- 3. Multi-Item Purchase Requisition (PR) Modal -->
   <div id="poModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="bg-white rounded-2xl shadow-xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 bg-navy text-white flex items-center justify-between">
-        <h3 id="poModalTitle" class="text-base font-bold">New Purchase Order</h3>
+        <h3 id="poModalTitle" class="text-base font-bold">New Purchase Requisition</h3>
         <button onclick="closeModal('poModal')" class="text-slate-300 hover:text-white cursor-pointer text-xl leading-none">&times;</button>
       </div>
-      <form id="poForm" onsubmit="savePo(event)" class="p-6 overflow-y-auto space-y-4">
+      <form id="poForm" onsubmit="savePo(event)" novalidate class="p-6 overflow-y-auto space-y-4">
         <input type="hidden" id="poEditId" />
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">PO No. *</label>
+            <label for="poNo" class="block text-xs font-semibold text-slate-700 mb-1">PR No. *</label>
             <input id="poNo" required type="text" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-tealbrand focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">PO Date *</label>
-            <input id="poDate" required type="date" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-tealbrand focus:outline-none" />
+            <label for="poDate" class="block text-xs font-semibold text-slate-700 mb-1">PR Date *</label>
+            <input id="poDate" required type="date" onchange="validatePoExpectedDateField(false)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-tealbrand focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Supplier *</label>
-            <input id="poSupplier" required type="text" placeholder="Supplier name" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-tealbrand focus:outline-none" />
+            <label for="poExpected" class="block text-xs font-semibold text-slate-700 mb-1">Expected Delivery Date</label>
+            <input id="poExpected" type="date" onchange="validatePoExpectedDateField(true)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-tealbrand focus:outline-none" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">PO Status *</label>
-            <select id="poStatus" required onchange="onPoModalStatusChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-tealbrand focus:outline-none">
-              <option value="Draft">Draft</option>
-              <option value="In Process">In Process</option>
-              <option value="Ordered">Ordered</option>
-              <option value="Partially Received">Partially Received</option>
-              <option value="Delivered">Delivered</option>
+          <div id="poStatusWrap">
+            <label for="poStatus" class="block text-xs font-semibold text-slate-700 mb-1">Supply Status</label>
+            <select id="poStatus" required onchange="onPoModalStatusChange()" class="hidden w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-tealbrand focus:outline-none">
+              <option value="Requested">Requested</option>
+              <option value="Partially Supplied">Partially Supplied</option>
+              <option value="Supplied">Supplied</option>
               <option value="Cancelled">Cancelled</option>
             </select>
+            <div id="poNewStatusBadge" class="w-full px-3 py-2 text-xs font-semibold rounded-lg bg-blue-50 border border-blue-200 text-blue-700 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>
+              <span>Requested (Pending Supply)</span>
+            </div>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+        <!-- Inline Expected Delivery Validation Alert -->
+        <div id="poDateErrorBox" class="hidden rounded-lg bg-red-50 border border-red-300 px-3.5 py-2.5 text-xs text-red-700 font-semibold flex items-start gap-2"></div>
+
+        <!-- Supply Details (Shown ONLY when editing a PR as Supplied / Partially Supplied) -->
+        <div id="poSupplyDetailsRow" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Expected Delivery</label>
-            <input id="poExpected" type="date" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-tealbrand focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Actual Delivery</label>
+            <label for="poActual" class="block text-xs font-semibold text-slate-700 mb-1">Actual Supply Date</label>
             <input id="poActual" type="date" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-tealbrand focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Invoice No.</label>
-            <input id="poInvoice" type="text" placeholder="e.g. INV-5404" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-tealbrand focus:outline-none" />
+            <label for="poInvoice" class="block text-xs font-semibold text-slate-700 mb-1">Ref / Invoice / PO No.</label>
+            <input id="poInvoice" type="text" placeholder="e.g. PO-2027-0102 / INV-5404" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-tealbrand focus:outline-none" />
           </div>
         </div>
+
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Notes</label>
-          <input id="poNotes" type="text" placeholder="Optional delivery or procurement notes..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-tealbrand focus:outline-none" />
+          <label for="poNotes" class="block text-xs font-semibold text-slate-700 mb-1">Notes</label>
+          <input id="poNotes" type="text" placeholder="Optional requisition or delivery notes..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-tealbrand focus:outline-none" />
         </div>
 
         <!-- Status Stock Impact Notice -->
@@ -975,24 +977,25 @@
         <div id="poUpdateCostWrap" class="hidden rounded-lg bg-teal-50 border border-teal-200 px-3.5 py-2.5 text-xs text-teal-900">
           <label class="flex items-center gap-2 cursor-pointer font-medium">
             <input id="poUpdateUnitCost" type="checkbox" checked class="rounded text-tealbrand focus:ring-tealbrand" />
-            <span>Update Inventory <strong>Est. Unit Cost (EGP)</strong> with this PO's unit prices (for lines with cost &gt; 0)</span>
+            <span>Update Inventory <strong>Est. Unit Cost (EGP)</strong> with this PR's unit prices (for lines with cost &gt; 0)</span>
           </label>
         </div>
 
-        <!-- Dynamic PO Line Items -->
+        <!-- Dynamic PR Line Items -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-navy">PO Line Items</h4>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-navy">PR Line Items</h4>
             <button type="button" onclick="addPoItemRow()" class="px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-tealbrand text-xs font-semibold border border-teal-200 cursor-pointer">+ Add Item Row</button>
           </div>
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-xs text-left">
               <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 uppercase">
                 <tr>
+                  <th id="poColSuppliedCheck" class="hidden px-2 py-2.5 w-16 text-center">Supplied</th>
                   <th class="px-2 py-2.5">Material</th>
-                  <th class="px-2 py-2.5 w-24 text-right">Qty Ordered</th>
-                  <th class="px-2 py-2.5 w-24 text-right">Qty Received</th>
-                  <th class="px-2 py-2.5 w-28 text-right">Unit Cost (EGP)</th>
+                  <th class="px-2 py-2.5 w-24 text-right">Qty Requested</th>
+                  <th id="poColQtySupplied" class="hidden px-2 py-2.5 w-24 text-right">Qty Supplied</th>
+                  <th class="px-2 py-2.5 w-28 text-right">Est. Unit Cost (EGP)</th>
                   <th class="px-2 py-2.5 w-28 text-right">Line Total</th>
                   <th class="px-2 py-2.5 w-10"></th>
                 </tr>
@@ -1001,14 +1004,14 @@
             </table>
           </div>
           <div class="flex flex-wrap justify-end gap-6 text-xs font-semibold text-navy pt-1">
-            <span>Total Ordered: <strong id="poModalOrderedVal">EGP 0.00</strong></span>
-            <span>Total Received Value: <strong id="poModalReceivedVal" class="text-tealbrand">EGP 0.00</strong></span>
+            <span>Total Requested: <strong id="poModalOrderedVal">EGP 0.00</strong></span>
+            <span id="poModalReceivedValWrap" class="hidden">Total Supplied Value: <strong id="poModalReceivedVal" class="text-tealbrand">EGP 0.00</strong></span>
           </div>
         </div>
 
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
           <button type="button" onclick="closeModal('poModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 cursor-pointer">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-sm font-medium cursor-pointer">Save Purchase Order</button>
+          <button id="poSubmitBtn" type="submit" class="px-5 py-2 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-sm font-medium cursor-pointer">Create Purchase Requisition</button>
         </div>
       </form>
     </div>
@@ -1446,11 +1449,11 @@
       {
         id: 'po-1',
         poDate: '2026-06-15',
-        poNo: 'PO-2026-0172',
-        supplier: 'Jotun/Local',
+        poNo: 'PR-2026-0172',
+        supplier: '',
         expectedDelivery: '2026-07-01',
         actualDelivery: '',
-        status: 'Ordered',
+        status: 'Requested',
         invoiceNo: '',
         notes: '',
         items: [{ materialId: 'CV-002', qtyOrdered: 6, qtyReceived: 0, unitCost: 41.2 }]
@@ -1523,10 +1526,17 @@
       return { ...base, items };
     }
 
+    function normalizePoStatus(rawStatus) {
+      const s = String(rawStatus || '').trim();
+      if (s === 'Supplied' || s === 'Delivered' || s === 'Closed') return 'Supplied';
+      if (s === 'Partially Supplied' || s === 'Partially Received') return 'Partially Supplied';
+      if (s === 'Cancelled') return 'Cancelled';
+      return 'Requested';
+    }
+
     function normalizePo(po) {
-      let status = po.status || 'Ordered';
-      if (status === 'Closed') status = 'Delivered';
-      const items = Array.isArray(po.items)
+      const status = normalizePoStatus(po.status);
+      const rawItems = Array.isArray(po.items)
         ? po.items.filter(l => l && l.materialId).map(l => ({
             materialId: String(l.materialId).trim(),
             qtyOrdered: Number(l.qtyOrdered) || 0,
@@ -1539,13 +1549,22 @@
             qtyReceived: Number(po.qtyReceived) || 0,
             unitCost: Number(po.unitCost) || 0
           }] : []);
+      const items = rawItems.map(l => {
+        if (status === 'Supplied') {
+          return { ...l, qtyReceived: l.qtyReceived > 0 ? l.qtyReceived : l.qtyOrdered };
+        }
+        if (status === 'Requested' || status === 'Cancelled') {
+          return { ...l, qtyReceived: 0 };
+        }
+        return l;
+      });
       return {
-        id: po.id || ('po-' + Date.now() + '-' + Math.floor(Math.random() * 1000)),
+        id: po.id || ('pr-' + Date.now() + '-' + Math.floor(Math.random() * 1000)),
         poDate: po.poDate || todayISO(),
         poNo: po.poNo || '',
         supplier: po.supplier || '',
         expectedDelivery: po.expectedDelivery || '',
-        actualDelivery: po.actualDelivery || '',
+        actualDelivery: (status === 'Supplied' || status === 'Partially Supplied') ? (po.actualDelivery || '') : '',
         status,
         invoiceNo: po.invoiceNo || '',
         notes: po.notes || '',
@@ -1722,7 +1741,7 @@
       { key: 'dashboard', label: 'Dashboard' },
       { key: 'inventory', label: 'Inventory' },
       { key: 'issues', label: 'Issue Orders' },
-      { key: 'pos', label: 'PO Tracking' },
+      { key: 'pos', label: 'PR Tracking' },
       { key: 'adjustments', label: 'Stock Audits' },
       { key: 'data', label: 'Data & Backup' }
     ];
@@ -1731,7 +1750,7 @@
       { key: 'viewCosts', label: 'View Costs (EGP)' },
       { key: 'editInventory', label: 'Edit Inventory' },
       { key: 'editIssues', label: 'Issue Orders' },
-      { key: 'editPos', label: 'Create / Receive POs' },
+      { key: 'editPos', label: 'Create / Update PRs' },
       { key: 'editAdjustments', label: 'Stock Audits' },
       { key: 'deleteRecords', label: 'Delete Records' },
       { key: 'manageProjects', label: 'Manage Projects' }
@@ -2477,8 +2496,8 @@ service cloud.firestore {
       const onOrderMap = {};
       const lastPoMap = {};
       for (const po of (state.pos || [])) {
-        const addsStock = (po.status === 'Delivered' || po.status === 'Closed' || po.status === 'Partially Received');
-        const isOpenPo = (po.status === 'Ordered' || po.status === 'In Process' || po.status === 'Partially Received');
+        const addsStock = (po.status === 'Supplied' || po.status === 'Partially Supplied');
+        const isOpenPo = (po.status === 'Requested' || po.status === 'Partially Supplied');
         for (const line of (po.items || [])) {
           const mid = line.materialId;
           if (!mid) continue;
@@ -2536,7 +2555,7 @@ service cloud.firestore {
     }
 
     function isPoOverdue(po) {
-      return ['Ordered', 'In Process', 'Partially Received'].includes(po.status) &&
+      return ['Requested', 'Partially Supplied'].includes(po.status) &&
         Boolean(po.expectedDelivery) &&
         po.expectedDelivery < todayISO();
     }
@@ -2611,7 +2630,7 @@ service cloud.firestore {
                 ${p.siteCode ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-semibold text-slate-600">${escapeHtml(p.siteCode)}</span>` : ''}
                 ${isActive ? `<span class="px-2 py-0.5 rounded-full bg-tealbrand text-white text-[10px] font-semibold">Active</span>` : ''}
               </div>
-              <p class="text-xs text-slate-500 mt-0.5">${p.inventory.length} items &bull; ${p.issues.length} issue orders &bull; ${p.pos.length} POs</p>
+              <p class="text-xs text-slate-500 mt-0.5">${p.inventory.length} items &bull; ${p.issues.length} issue orders &bull; ${p.pos.length} PRs</p>
             </div>
             <div class="flex items-center gap-1.5">
               ${!isActive ? `<button onclick="switchProfile('${escapeHtml(p.id)}'); renderProfilesList();" class="px-2.5 py-1 rounded-lg bg-tealbrand text-white text-xs font-semibold cursor-pointer">Switch</button>` : ''}
@@ -2739,7 +2758,7 @@ service cloud.firestore {
       const totalItems = computed.length;
       const criticalItems = computed.filter(i => i.alertStatus === 'Critical');
       const reorderItems = computed.filter(i => i.alertStatus === 'Reorder');
-      const openPos = state.pos.filter(p => ['Draft', 'In Process', 'Ordered', 'Partially Received'].includes(p.status));
+      const openPos = state.pos.filter(p => ['Requested', 'Partially Supplied'].includes(p.status));
       const overduePos = state.pos.filter(isPoOverdue);
       const totalValue = computed.reduce((s, i) => s + i.stockValue, 0);
 
@@ -2888,7 +2907,7 @@ service cloud.firestore {
               <td class="px-4 py-2.5 text-slate-600">${escapeHtml(item.supplier || '—')}</td>
               ${canEditPos ? `
                 <td class="px-4 py-2.5 text-right">
-                  <button onclick="createPoForMaterial('${escapeHtml(item.id)}')" class="px-3 py-1.5 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-xs font-medium transition cursor-pointer whitespace-nowrap">Create PO</button>
+                  <button onclick="createPoForMaterial('${escapeHtml(item.id)}')" class="px-3 py-1.5 rounded-lg bg-tealbrand hover:bg-tealbrand-dark text-white text-xs font-medium transition cursor-pointer whitespace-nowrap">Create PR</button>
                 </td>
               ` : ''}
             </tr>
@@ -2928,20 +2947,20 @@ service cloud.firestore {
       }
       const btn = document.getElementById('dashCreateSelectedPoBtn');
       if (btn) {
-        btn.textContent = `Create PO for Selected (${selectedActionMaterialIds.size})`;
+        btn.textContent = `Create PR for Selected (${selectedActionMaterialIds.size})`;
         btn.disabled = selectedActionMaterialIds.size === 0;
       }
     }
 
     function createPoForSelectedMaterials() {
       if (!hasPermission('editPos')) {
-        showToast('You do not have permission to create purchase orders.', 'error');
+        showToast('You do not have permission to create purchase requisitions.', 'error');
         return;
       }
       const computed = computeInventory();
       const selectedItems = computed.filter(i => selectedActionMaterialIds.has(i.id));
       if (!selectedItems.length) {
-        showToast('Select at least one material to create a PO.', 'info');
+        showToast('Select at least one material to create a PR.', 'info');
         return;
       }
       switchTab('pos');
@@ -3541,7 +3560,7 @@ service cloud.firestore {
     }
 
     // =========================================================================
-    // 9. TAB 4: MULTI-ITEM PO TRACKING
+    // 9. TAB 4: MULTI-ITEM PURCHASE REQUISITION (PR) TRACKING
     // =========================================================================
     function getNextPoNo() {
       const yr = new Date().getFullYear();
@@ -3550,12 +3569,69 @@ service cloud.firestore {
         const m = String(po.poNo || '').match(/(\d+)$/);
         if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
       }
-      return `PO-${yr}-${String(maxNum + 1).padStart(4, '0')}`;
+      return `PR-${yr}-${String(maxNum + 1).padStart(4, '0')}`;
+    }
+
+    function isValidCalendarDate(isoStr) {
+      if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return false;
+      const [y, m, d] = isoStr.split('-').map(Number);
+      const maxYear = new Date().getFullYear() + 10;
+      if (y < 2020 || y > maxYear || m < 1 || m > 12 || d < 1 || d > 31) return false;
+      const dt = new Date(y, m - 1, d);
+      return dt.getFullYear() === y && (dt.getMonth() + 1) === m && dt.getDate() === d;
+    }
+
+    function validatePoExpectedDateField(showToastAlert = true) {
+      const expEl = document.getElementById('poExpected');
+      const errBox = document.getElementById('poDateErrorBox');
+      if (!expEl || !errBox) return { valid: true };
+
+      const clearError = () => {
+        errBox.classList.add('hidden');
+        errBox.innerHTML = '';
+        expEl.classList.remove('border-red-500', 'ring-1', 'ring-red-300');
+      };
+
+      const fail = (msg) => {
+        errBox.innerHTML = `<svg class="w-4 h-4 text-red-600 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1 1 0 003.65 18h16.7a1 1 0 00.86-1.5l-7.5-13a1 1 0 00-1.72 0z"/></svg><span>${escapeHtml(msg)}</span>`;
+        errBox.classList.remove('hidden');
+        expEl.classList.add('border-red-500', 'ring-1', 'ring-red-300');
+        if (showToastAlert) showToast(msg, 'error');
+        return { valid: false, message: msg };
+      };
+
+      clearError();
+      if (expEl.validity && expEl.validity.badInput) {
+        return fail('Invalid Expected Delivery Date: the date entered is not a valid calendar date.');
+      }
+
+      const expected = expEl.value.trim();
+      if (!expected) return { valid: true };
+
+      if (!isValidCalendarDate(expected)) {
+        return fail('Invalid Expected Delivery Date: please enter a valid date (YYYY-MM-DD).');
+      }
+
+      const editId = document.getElementById('poEditId').value;
+      const origExpected = expEl.dataset.origExpected || '';
+      const status = document.getElementById('poStatus').value;
+      const prDate = document.getElementById('poDate').value.trim();
+      const today = todayISO();
+
+      const shouldEnforceFuture = !editId || expected !== origExpected || status === 'Requested';
+      if (shouldEnforceFuture && expected < today) {
+        return fail(`Invalid Expected Delivery Date: ${expected} has already passed (today is ${today}). Please choose today or a future date.`);
+      }
+      if (prDate && isValidCalendarDate(prDate) && expected < prDate) {
+        return fail(`Invalid Expected Delivery Date: ${expected} cannot be earlier than the PR Date (${prDate}).`);
+      }
+
+      return { valid: true };
     }
 
     function createPoForMaterial(materialId) {
       if (!hasPermission('editPos')) {
-        showToast('You do not have permission to create purchase orders.', 'error');
+        showToast('You do not have permission to create purchase requisitions.', 'error');
         return;
       }
       const item = state.inventory.find(m => m.id === materialId);
@@ -3572,18 +3648,18 @@ service cloud.firestore {
         if (statusF !== 'ALL' && po.status !== statusF) return false;
         if (q) {
           const itemsText = (po.items || []).map(l => `${l.materialId} ${matMap[l.materialId]?.description || ''}`).join(' ');
-          const hay = `${po.poNo} ${po.supplier} ${po.invoiceNo} ${po.notes} ${itemsText}`.toLowerCase();
+          const hay = `${po.poNo} ${po.invoiceNo} ${po.notes} ${itemsText}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
       filtered.sort((a, b) => (b.poDate || '').localeCompare(a.poDate || '') || (b.poNo || '').localeCompare(a.poNo || ''));
-      document.getElementById('poCountLabel').textContent = `${filtered.length} of ${state.pos.length} POs`;
+      document.getElementById('poCountLabel').textContent = `${filtered.length} of ${state.pos.length} PRs`;
 
       const container = document.getElementById('poListContainer');
       if (!filtered.length) {
-        container.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 p-10 text-center text-slate-400 text-sm">No purchase orders found.</div>`;
+        container.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 p-10 text-center text-slate-400 text-sm">No purchase requisitions found.</div>`;
         return;
       }
 
@@ -3594,7 +3670,7 @@ service cloud.firestore {
       container.innerHTML = filtered.map(po => {
         const items = po.items || [];
         const orderedVal = items.reduce((s, l) => s + (Number(l.qtyOrdered) || 0) * (Number(l.unitCost) || 0), 0);
-        const addsStock = (po.status === 'Delivered' || po.status === 'Closed' || po.status === 'Partially Received');
+        const addsStock = (po.status === 'Supplied' || po.status === 'Partially Supplied');
         const receivedVal = addsStock ? items.reduce((s, l) => s + (Number(l.qtyReceived) || 0) * (Number(l.unitCost) || 0), 0) : 0;
         const overdue = isPoOverdue(po);
 
@@ -3604,23 +3680,22 @@ service cloud.firestore {
               <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
                 <span class="text-base font-bold text-navy">${escapeHtml(po.poNo)}</span>
                 ${overdue ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-600 text-white uppercase">Overdue</span>' : ''}
-                <span class="text-xs text-slate-500">Date: <strong class="text-slate-700">${escapeHtml(po.poDate || '—')}</strong></span>
-                <span class="text-xs text-slate-500">Supplier: <strong class="text-slate-800">${escapeHtml(po.supplier || '—')}</strong></span>
+                <span class="text-xs text-slate-500">PR Date: <strong class="text-slate-700">${escapeHtml(po.poDate || '—')}</strong></span>
                 <span class="text-xs text-slate-500">Items: <strong class="text-slate-800">${items.length}</strong></span>
-                ${canViewCosts ? `<span class="text-xs text-slate-500">Ordered: <strong class="text-navy">${fmtCurrency(orderedVal)}</strong></span>` : ''}
-                ${canViewCosts ? `<span class="text-xs text-slate-500">Received Val: <strong class="text-tealbrand">${fmtCurrency(receivedVal)}</strong></span>` : ''}
+                ${canViewCosts ? `<span class="text-xs text-slate-500">Requested: <strong class="text-navy">${fmtCurrency(orderedVal)}</strong></span>` : ''}
+                ${canViewCosts && addsStock ? `<span class="text-xs text-slate-500">Supplied Val: <strong class="text-tealbrand">${fmtCurrency(receivedVal)}</strong></span>` : ''}
                 ${po.expectedDelivery ? `<span class="text-xs ${overdue ? 'text-red-700 font-semibold' : 'text-slate-500'}">Exp: <strong>${escapeHtml(po.expectedDelivery)}</strong></span>` : ''}
-                ${po.actualDelivery ? `<span class="text-xs text-slate-500">Actual: <strong class="text-emerald-700">${escapeHtml(po.actualDelivery)}</strong></span>` : ''}
-                ${po.invoiceNo ? `<span class="text-xs text-slate-500">Inv: <strong class="text-slate-700">${escapeHtml(po.invoiceNo)}</strong></span>` : ''}
+                ${po.actualDelivery ? `<span class="text-xs text-slate-500">Supplied: <strong class="text-emerald-700">${escapeHtml(po.actualDelivery)}</strong></span>` : ''}
+                ${po.invoiceNo ? `<span class="text-xs text-slate-500">Ref: <strong class="text-slate-700">${escapeHtml(po.invoiceNo)}</strong></span>` : ''}
               </div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
                 ${canEditPos ? `
                   <select onchange="updatePoStatusInline('${escapeHtml(po.id)}', this.value)" class="text-xs font-semibold rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white focus:ring-2 focus:ring-tealbrand">
-                    ${['Draft','In Process','Ordered','Partially Received','Delivered','Cancelled'].map(s => `<option value="${s}" ${po.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    ${['Requested','Partially Supplied','Supplied','Cancelled'].map(s => `<option value="${s}" ${po.status === s ? 'selected' : ''}>${s}</option>`).join('')}
                   </select>
                 ` : `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700">${escapeHtml(po.status)}</span>`}
-                <button onclick="printPoVoucher('${escapeHtml(po.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium cursor-pointer">Print PO</button>
-                ${canEditPos ? `<button onclick="openPoModal('${escapeHtml(po.id)}')" class="px-3 py-1.5 rounded-lg bg-navy hover:bg-navy-light text-white text-xs font-medium cursor-pointer">Edit / Receive Items</button>` : ''}
+                <button onclick="printPoVoucher('${escapeHtml(po.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium cursor-pointer">Print PR</button>
+                ${canEditPos ? `<button onclick="openPoModal('${escapeHtml(po.id)}')" class="px-3 py-1.5 rounded-lg bg-navy hover:bg-navy-light text-white text-xs font-medium cursor-pointer">Edit / Update Supply</button>` : ''}
                 ${canDelete ? `<button onclick="deletePo('${escapeHtml(po.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-medium cursor-pointer">Del</button>` : ''}
               </div>
             </div>
@@ -3640,10 +3715,10 @@ service cloud.firestore {
                   <tr>
                     <th class="px-5 py-2">Material ID</th>
                     <th class="px-3 py-2">Description</th>
-                    <th class="px-3 py-2 text-right">Qty Ordered</th>
-                    <th class="px-3 py-2 text-right">Qty Received</th>
+                    <th class="px-3 py-2 text-right">Qty Requested</th>
+                    <th class="px-3 py-2 text-right">Qty Supplied</th>
                     <th class="px-3 py-2">Unit</th>
-                    <th class="px-3 py-2 text-right">Unit Cost</th>
+                    <th class="px-3 py-2 text-right">Est. Unit Cost</th>
                     <th class="px-3 py-2 text-right">Line Total</th>
                     <th class="px-5 py-2 text-right">Stock Added</th>
                   </tr>
@@ -3658,7 +3733,7 @@ service cloud.firestore {
                         <td class="px-5 py-2 font-semibold text-tealbrand truncate">${escapeHtml(l.materialId)}</td>
                         <td class="px-3 py-2 text-slate-800 truncate" title="${escapeHtml(m.description || '')}">${escapeHtml(m.description || '—')}</td>
                         <td class="px-3 py-2 text-right text-slate-700 tabular-nums">${fmtNum(l.qtyOrdered)}</td>
-                        <td class="px-3 py-2 text-right font-semibold text-slate-800 tabular-nums">${fmtNum(l.qtyReceived)}</td>
+                        <td class="px-3 py-2 text-right font-semibold text-slate-800 tabular-nums">${fmtNum(addsStock ? l.qtyReceived : 0)}</td>
                         <td class="px-3 py-2 text-slate-500 truncate">${escapeHtml(m.unit || 'pcs')}</td>
                         <td class="px-3 py-2 text-right text-slate-600 tabular-nums">${canViewCosts ? fmtCurrency(l.unitCost) : '—'}</td>
                         <td class="px-3 py-2 text-right font-medium text-navy tabular-nums">${canViewCosts ? fmtCurrency(tot) : '—'}</td>
@@ -3675,39 +3750,59 @@ service cloud.firestore {
       }).join('');
     }
 
-    function openPoModal(editId = null, prefillItems = null) {
+    function openPoModal(editId = null, prefillItems = null, forcedStatus = null) {
       if (!hasPermission('editPos')) {
-        showToast('You do not have permission to create or edit purchase orders.', 'error');
+        showToast('You do not have permission to create or update purchase requisitions.', 'error');
         return;
       }
       document.getElementById('poForm').reset();
       document.getElementById('poEditId').value = editId || '';
       document.getElementById('poItemsBody').innerHTML = '';
 
+      const dateErr = document.getElementById('poDateErrorBox');
+      if (dateErr) { dateErr.classList.add('hidden'); dateErr.innerHTML = ''; }
+      const expEl = document.getElementById('poExpected');
+      if (expEl) expEl.classList.remove('border-red-500', 'ring-1', 'ring-red-300');
+
+      const statusSel = document.getElementById('poStatus');
+      const newBadge = document.getElementById('poNewStatusBadge');
+      const submitBtn = document.getElementById('poSubmitBtn');
+
       if (editId) {
         const po = state.pos.find(p => p.id === editId);
         if (!po) return;
-        document.getElementById('poModalTitle').textContent = `Edit Purchase Order — ${po.poNo}`;
+        document.getElementById('poModalTitle').textContent = `Edit / Update Supply — ${po.poNo}`;
         document.getElementById('poNo').value = po.poNo;
         document.getElementById('poDate').value = po.poDate || todayISO();
-        document.getElementById('poSupplier').value = po.supplier || '';
-        document.getElementById('poStatus').value = po.status || 'Ordered';
-        document.getElementById('poExpected').value = po.expectedDelivery || '';
+        statusSel.classList.remove('hidden');
+        newBadge.classList.add('hidden');
+        statusSel.value = forcedStatus || normalizePoStatus(po.status);
+        expEl.value = po.expectedDelivery || '';
+        expEl.dataset.origExpected = po.expectedDelivery || '';
+        expEl.removeAttribute('min');
         document.getElementById('poActual').value = po.actualDelivery || '';
         document.getElementById('poInvoice').value = po.invoiceNo || '';
         document.getElementById('poNotes').value = po.notes || '';
-        (po.items && po.items.length ? po.items : [{}]).forEach(l => addPoItemRow(l));
+        submitBtn.textContent = 'Save PR Changes';
+        (po.items && po.items.length ? po.items : [{}]).forEach(l => addPoItemRow({
+          ...l,
+          supplied: (Number(l.qtyReceived) || 0) > 0
+        }));
       } else {
         const prefillList = Array.isArray(prefillItems) ? prefillItems.filter(Boolean) : (prefillItems ? [prefillItems] : []);
         document.getElementById('poModalTitle').textContent = prefillList.length > 1
-          ? `New Purchase Order (${prefillList.length} Selected Items)`
-          : 'New Purchase Order';
+          ? `New Purchase Requisition (${prefillList.length} Selected Items)`
+          : 'New Purchase Requisition';
         document.getElementById('poNo').value = getNextPoNo();
         document.getElementById('poDate').value = todayISO();
-        document.getElementById('poStatus').value = 'Ordered';
+        statusSel.value = 'Requested';
+        statusSel.classList.add('hidden');
+        newBadge.classList.remove('hidden');
+        expEl.value = '';
+        expEl.dataset.origExpected = '';
+        expEl.setAttribute('min', todayISO());
+        submitBtn.textContent = 'Create Purchase Requisition';
         if (prefillList.length > 0) {
-          const uniqueSuppliers = [...new Set(prefillList.map(it => String(it.supplier || '').trim()).filter(Boolean))];
-          if (uniqueSuppliers.length === 1) document.getElementById('poSupplier').value = uniqueSuppliers[0];
           prefillList.forEach(item => {
             const suggestedQty = (Number(item.reorderQty) || 0) > 0
               ? Number(item.reorderQty)
@@ -3716,11 +3811,12 @@ service cloud.firestore {
               materialId: item.id,
               qtyOrdered: suggestedQty,
               qtyReceived: 0,
-              unitCost: item.unitCost || 0
+              unitCost: item.unitCost || 0,
+              supplied: false
             });
           });
         } else {
-          addPoItemRow();
+          addPoItemRow({ supplied: false });
         }
       }
       onPoModalStatusChange();
@@ -3732,29 +3828,94 @@ service cloud.firestore {
       const tr = document.createElement('tr');
       const optionsHtml = `<option value="">-- Select Material --</option>` +
         state.inventory.map(m => `<option value="${escapeHtml(m.id)}" ${line.materialId === m.id ? 'selected' : ''}>${escapeHtml(m.id)} — ${escapeHtml(m.description || '(No description)')}</option>`).join('');
+      const isSupplied = Boolean(line.supplied || (Number(line.qtyReceived) || 0) > 0);
 
       tr.innerHTML = `
+        <td class="po-cell-check hidden px-2 py-2 text-center">
+          <input type="checkbox" class="po-line-supplied rounded border-slate-300 text-tealbrand focus:ring-tealbrand cursor-pointer" ${isSupplied ? 'checked' : ''} onchange="onPoLineSuppliedToggle(this)" />
+        </td>
         <td class="px-2 py-2">
           <select class="po-line-mat w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" required onchange="onPoLineMatChange(this)">
             ${optionsHtml}
           </select>
         </td>
         <td class="px-2 py-2">
-          <input type="number" step="any" min="0" value="${line.qtyOrdered ?? 1}" required oninput="recalcPoModalTotals()" class="po-line-ord w-full px-2 py-1.5 text-xs text-right border border-slate-300 rounded-lg" />
+          <input type="number" step="any" min="0" value="${line.qtyOrdered ?? 1}" required oninput="onPoLineOrdInput(this)" class="po-line-ord w-full px-2 py-1.5 text-xs text-right border border-slate-300 rounded-lg" />
         </td>
-        <td class="px-2 py-2">
-          <input type="number" step="any" min="0" value="${line.qtyReceived ?? 0}" oninput="recalcPoModalTotals()" class="po-line-rec w-full px-2 py-1.5 text-xs text-right border border-slate-300 rounded-lg" />
+        <td class="po-cell-rec hidden px-2 py-2">
+          <input type="number" step="any" min="0" value="${line.qtyReceived ?? 0}" oninput="recalcPoModalTotals()" class="po-line-rec w-full px-2 py-1.5 text-xs text-right border border-slate-300 rounded-lg disabled:bg-slate-100 disabled:text-slate-400" />
         </td>
         <td class="px-2 py-2">
           <input type="number" step="any" min="0" value="${line.unitCost ?? 0}" oninput="recalcPoModalTotals()" class="po-line-cost w-full px-2 py-1.5 text-xs text-right border border-slate-300 rounded-lg" />
         </td>
-        <td class="px-2 py-2 text-right font-medium text-navy po-line-total">EGP 0.00</td>
+        <td class="px-2 py-2 text-right font-medium text-navy po-line-total tabular-nums">EGP 0.00</td>
         <td class="px-2 py-2 text-center">
           <button type="button" onclick="this.closest('tr').remove(); recalcPoModalTotals();" class="text-red-500 hover:text-red-700 font-bold text-base leading-none cursor-pointer">&times;</button>
         </td>
       `;
       tbody.appendChild(tr);
+      syncPoRowColumns();
       recalcPoModalTotals();
+    }
+
+    function onPoLineOrdInput(input) {
+      const tr = input.closest('tr');
+      const status = document.getElementById('poStatus').value;
+      if (status === 'Supplied') {
+        tr.querySelector('.po-line-rec').value = input.value;
+      }
+      recalcPoModalTotals();
+    }
+
+    function onPoLineSuppliedToggle(cb) {
+      const tr = cb.closest('tr');
+      const recEl = tr.querySelector('.po-line-rec');
+      const ordEl = tr.querySelector('.po-line-ord');
+      if (cb.checked) {
+        recEl.disabled = false;
+        if ((Number(recEl.value) || 0) <= 0) {
+          recEl.value = ordEl.value || 1;
+        }
+        recEl.focus();
+      } else {
+        recEl.value = 0;
+        recEl.disabled = true;
+      }
+      recalcPoModalTotals();
+    }
+
+    function syncPoRowColumns() {
+      const isEdit = Boolean(document.getElementById('poEditId').value);
+      const status = document.getElementById('poStatus').value;
+      const showCheckCol = isEdit && status === 'Partially Supplied';
+      const showRecCol = isEdit && (status === 'Supplied' || status === 'Partially Supplied');
+
+      document.getElementById('poColSuppliedCheck').classList.toggle('hidden', !showCheckCol);
+      document.getElementById('poColQtySupplied').classList.toggle('hidden', !showRecCol);
+      document.getElementById('poSupplyDetailsRow').classList.toggle('hidden', !showRecCol);
+      document.getElementById('poModalReceivedValWrap').classList.toggle('hidden', !showRecCol);
+
+      document.querySelectorAll('#poItemsBody tr').forEach(tr => {
+        const checkCell = tr.querySelector('.po-cell-check');
+        const recCell = tr.querySelector('.po-cell-rec');
+        const cb = tr.querySelector('.po-line-supplied');
+        const ordEl = tr.querySelector('.po-line-ord');
+        const recEl = tr.querySelector('.po-line-rec');
+        if (checkCell) checkCell.classList.toggle('hidden', !showCheckCol);
+        if (recCell) recCell.classList.toggle('hidden', !showRecCol);
+        if (status === 'Supplied' && isEdit) {
+          cb.checked = true;
+          recEl.value = ordEl.value;
+          recEl.disabled = true;
+        } else if (status === 'Partially Supplied' && isEdit) {
+          recEl.disabled = !cb.checked;
+          if (!cb.checked) recEl.value = 0;
+        } else {
+          cb.checked = false;
+          recEl.value = 0;
+          recEl.disabled = true;
+        }
+      });
     }
 
     function onPoLineMatChange(sel) {
@@ -3768,40 +3929,55 @@ service cloud.firestore {
     }
 
     function onPoModalStatusChange() {
+      const isEdit = Boolean(document.getElementById('poEditId').value);
       const status = document.getElementById('poStatus').value;
       const notice = document.getElementById('poModalStockNotice');
       const costWrap = document.getElementById('poUpdateCostWrap');
       const canEditInv = hasPermission('editInventory');
-      if (status === 'Delivered') {
+
+      if (!isEdit) {
+        notice.className = 'rounded-lg px-3.5 py-2.5 text-xs border bg-blue-50 border-blue-200 text-blue-900';
+        notice.innerHTML = '<strong>New Purchase Requisition:</strong> Logged as <strong>Requested</strong> (adds <strong>0</strong> to stock). Once materials arrive at site, click <strong>Edit / Update Supply</strong> on the PR to mark it Supplied, Partially Supplied, or Cancelled.';
+        costWrap.classList.add('hidden');
+        document.getElementById('poUpdateUnitCost').checked = false;
+      } else if (status === 'Supplied') {
         notice.className = 'rounded-lg px-3.5 py-2.5 text-xs border bg-emerald-50 border-emerald-200 text-emerald-900';
-        notice.innerHTML = '<strong>Delivered:</strong> Adds each line\'s <em>Qty Received</em> to Inventory stock. Empty received quantities will auto-fill to match Qty Ordered.';
+        notice.innerHTML = '<strong>Supplied (Full Delivery):</strong> Adds every line\'s full <em>Qty Requested</em> to Inventory stock automatically.';
         costWrap.classList.toggle('hidden', !canEditInv);
         if (!canEditInv) document.getElementById('poUpdateUnitCost').checked = false;
-        document.querySelectorAll('#poItemsBody tr').forEach(tr => {
-          const rec = tr.querySelector('.po-line-rec');
-          if (!Number(rec.value)) rec.value = tr.querySelector('.po-line-ord').value;
-        });
         if (!document.getElementById('poActual').value) document.getElementById('poActual').value = todayISO();
-      } else if (status === 'Partially Received') {
-        notice.className = 'rounded-lg px-3.5 py-2.5 text-xs border bg-orange-50 border-orange-200 text-orange-900';
-        notice.innerHTML = '<strong>Partially Received:</strong> Adds only the exact <em>Qty Received</em> entered on each line to Inventory stock.';
+      } else if (status === 'Partially Supplied') {
+        notice.className = 'rounded-lg px-3.5 py-2.5 text-xs border bg-amber-50 border-amber-200 text-amber-900';
+        notice.innerHTML = '<strong>Partially Supplied:</strong> Check each material that arrived and enter the exact <em>Qty Supplied</em> to add to Inventory stock.';
         costWrap.classList.toggle('hidden', !canEditInv);
         if (!canEditInv) document.getElementById('poUpdateUnitCost').checked = false;
+        if (!document.getElementById('poActual').value) document.getElementById('poActual').value = todayISO();
+      } else if (status === 'Cancelled') {
+        notice.className = 'rounded-lg px-3.5 py-2.5 text-xs border bg-red-50 border-red-200 text-red-800';
+        notice.innerHTML = '<strong>Cancelled:</strong> Nothing was supplied to site. Adds strictly <strong>0</strong> to Inventory stock.';
+        costWrap.classList.add('hidden');
+        document.getElementById('poUpdateUnitCost').checked = false;
       } else {
         notice.className = 'rounded-lg px-3.5 py-2.5 text-xs border bg-slate-50 border-slate-200 text-slate-700';
-        notice.innerHTML = `<strong>${escapeHtml(status)}:</strong> Adds strictly <strong>0</strong> to Inventory stock. Ordered quantities are preserved for tracking.`;
+        notice.innerHTML = '<strong>Requested:</strong> Pending supply from Procurement. Adds strictly <strong>0</strong> to Inventory stock.';
         costWrap.classList.add('hidden');
+        document.getElementById('poUpdateUnitCost').checked = false;
       }
+      syncPoRowColumns();
       recalcPoModalTotals();
     }
 
     function recalcPoModalTotals() {
+      const isEdit = Boolean(document.getElementById('poEditId').value);
       const status = document.getElementById('poStatus').value;
-      const addsStock = (status === 'Delivered' || status === 'Partially Received');
+      const addsStock = isEdit && (status === 'Supplied' || status === 'Partially Supplied');
       let ordTotal = 0, recTotal = 0;
       document.querySelectorAll('#poItemsBody tr').forEach(tr => {
         const ord = Number(tr.querySelector('.po-line-ord').value) || 0;
-        const rec = Number(tr.querySelector('.po-line-rec').value) || 0;
+        const cb = tr.querySelector('.po-line-supplied');
+        const rec = status === 'Supplied'
+          ? ord
+          : ((cb && cb.checked) ? (Number(tr.querySelector('.po-line-rec').value) || 0) : 0);
         const cost = Number(tr.querySelector('.po-line-cost').value) || 0;
         const lineOrd = ord * cost;
         ordTotal += lineOrd;
@@ -3815,39 +3991,80 @@ service cloud.firestore {
     function savePo(e) {
       e.preventDefault();
       if (!hasPermission('editPos')) {
-        showToast('You do not have permission to create or edit purchase orders.', 'error');
+        showToast('You do not have permission to create or update purchase requisitions.', 'error');
         return;
       }
-      const rows = [...document.querySelectorAll('#poItemsBody tr')];
-      const items = rows.map(tr => ({
-        materialId: tr.querySelector('.po-line-mat').value,
-        qtyOrdered: Number(tr.querySelector('.po-line-ord').value) || 0,
-        qtyReceived: Number(tr.querySelector('.po-line-rec').value) || 0,
-        unitCost: Number(tr.querySelector('.po-line-cost').value) || 0
-      })).filter(l => l.materialId);
 
-      if (!items.length) {
-        showToast('Please add at least one PO line item.', 'error');
+      const prNo = document.getElementById('poNo').value.trim();
+      const prDate = document.getElementById('poDate').value.trim();
+      if (!prNo) {
+        showToast('Please enter a PR No.', 'error');
+        document.getElementById('poNo').focus();
+        return;
+      }
+      if (!prDate || !isValidCalendarDate(prDate)) {
+        showToast('Please enter a valid PR Date.', 'error');
+        document.getElementById('poDate').focus();
+        return;
+      }
+
+      const expCheck = validatePoExpectedDateField(true);
+      if (!expCheck.valid) {
+        document.getElementById('poExpected').focus();
         return;
       }
 
       const editId = document.getElementById('poEditId').value;
-      const status = document.getElementById('poStatus').value;
+      const status = editId ? document.getElementById('poStatus').value : 'Requested';
+      const showSupplyMeta = Boolean(editId) && (status === 'Supplied' || status === 'Partially Supplied');
+      const actualDeliveryVal = showSupplyMeta ? document.getElementById('poActual').value.trim() : '';
+      if (showSupplyMeta && actualDeliveryVal && !isValidCalendarDate(actualDeliveryVal)) {
+        showToast('Please enter a valid Actual Supply Date.', 'error');
+        document.getElementById('poActual').focus();
+        return;
+      }
+
+      const rows = [...document.querySelectorAll('#poItemsBody tr')];
+      const items = rows.map(tr => {
+        const materialId = tr.querySelector('.po-line-mat').value;
+        const qtyOrdered = Number(tr.querySelector('.po-line-ord').value) || 0;
+        const unitCost = Number(tr.querySelector('.po-line-cost').value) || 0;
+        const cb = tr.querySelector('.po-line-supplied');
+        let qtyReceived = 0;
+        if (status === 'Supplied') {
+          qtyReceived = qtyOrdered;
+        } else if (status === 'Partially Supplied') {
+          qtyReceived = (cb && cb.checked) ? (Number(tr.querySelector('.po-line-rec').value) || 0) : 0;
+        }
+        return { materialId, qtyOrdered, qtyReceived, unitCost };
+      }).filter(l => l.materialId && l.qtyOrdered > 0);
+
+      if (!items.length) {
+        showToast('Please add at least one PR line item with Qty Requested greater than 0.', 'error');
+        return;
+      }
+
+      if (status === 'Partially Supplied' && !items.some(l => l.qtyReceived > 0)) {
+        showToast('Select at least one supplied material and enter a Qty Supplied greater than 0.', 'error');
+        return;
+      }
+
+      const existingPo = editId ? state.pos.find(p => p.id === editId) : null;
       const record = {
-        id: editId || ('po-' + Date.now()),
-        poNo: document.getElementById('poNo').value.trim(),
-        poDate: document.getElementById('poDate').value,
-        supplier: document.getElementById('poSupplier').value.trim(),
+        id: editId || ('pr-' + Date.now()),
+        poNo: prNo,
+        poDate: prDate,
+        supplier: existingPo?.supplier || '',
         status,
-        expectedDelivery: document.getElementById('poExpected').value,
-        actualDelivery: document.getElementById('poActual').value,
-        invoiceNo: document.getElementById('poInvoice').value.trim(),
+        expectedDelivery: document.getElementById('poExpected').value.trim(),
+        actualDelivery: actualDeliveryVal,
+        invoiceNo: showSupplyMeta ? document.getElementById('poInvoice').value.trim() : '',
         notes: document.getElementById('poNotes').value.trim(),
         items
       };
 
       let updatedCosts = 0;
-      if (hasPermission('editInventory') && (status === 'Delivered' || status === 'Partially Received') && document.getElementById('poUpdateUnitCost').checked) {
+      if (hasPermission('editInventory') && showSupplyMeta && document.getElementById('poUpdateUnitCost').checked) {
         items.forEach(l => {
           if (Number(l.unitCost) > 0) {
             const invItem = state.inventory.find(m => m.id === l.materialId);
@@ -3862,11 +4079,11 @@ service cloud.firestore {
       if (editId) {
         const idx = state.pos.findIndex(p => p.id === editId);
         if (idx !== -1) state.pos[idx] = record;
-        saveState(`Updated PO ${record.poNo}${updatedCosts ? ` & updated ${updatedCosts} unit cost(s)` : ''}`, false, updatedCosts > 0 ? null : 'pos');
+        saveState(`Updated ${record.poNo} (${record.status})${updatedCosts ? ` & updated ${updatedCosts} unit cost(s)` : ''}`, false, updatedCosts > 0 ? null : 'pos');
       } else {
         state.pos.push(record);
         selectedActionMaterialIds.clear();
-        saveState(`Created PO ${record.poNo}${updatedCosts ? ` & updated ${updatedCosts} unit cost(s)` : ''}`, false, updatedCosts > 0 ? null : 'pos');
+        saveState(`Created ${record.poNo} (Requested)`, false, 'pos');
       }
       closeModal('poModal');
       renderAll();
@@ -3874,28 +4091,37 @@ service cloud.firestore {
 
     function updatePoStatusInline(id, newStatus) {
       if (!hasPermission('editPos')) {
-        showToast('You do not have permission to update purchase orders.', 'error');
+        showToast('You do not have permission to update purchase requisitions.', 'error');
         return;
       }
       const po = state.pos.find(p => p.id === id);
       if (!po) return;
-      po.status = newStatus;
-      if (newStatus === 'Delivered') {
-        (po.items || []).forEach(l => { if (!Number(l.qtyReceived)) l.qtyReceived = l.qtyOrdered; });
-        if (!po.actualDelivery) po.actualDelivery = todayISO();
+      if (newStatus === 'Partially Supplied') {
+        renderPos();
+        openPoModal(id, null, 'Partially Supplied');
+        return;
       }
-      saveState(`PO ${po.poNo} status updated to ${newStatus}`, false, 'pos');
+      po.status = newStatus;
+      if (newStatus === 'Supplied') {
+        (po.items || []).forEach(l => { l.qtyReceived = l.qtyOrdered; });
+        if (!po.actualDelivery) po.actualDelivery = todayISO();
+        saveState(`${po.poNo} marked Supplied — all requested quantities added to stock`, false, 'pos');
+      } else {
+        (po.items || []).forEach(l => { l.qtyReceived = 0; });
+        po.actualDelivery = '';
+        saveState(`${po.poNo} status updated to ${newStatus}`, false, 'pos');
+      }
       renderAll();
     }
 
     function deletePo(id) {
       if (!hasPermission('deleteRecords')) {
-        showToast('Only authorized users can delete purchase orders.', 'error');
+        showToast('Only authorized users can delete purchase requisitions.', 'error');
         return;
       }
-      showConfirm('Delete Purchase Order', 'Delete this purchase order? Received stock from this PO will be reverted.', () => {
+      showConfirm('Delete Purchase Requisition', 'Delete this purchase requisition? Any supplied stock from this PR will be reverted.', () => {
         state.pos = state.pos.filter(p => p.id !== id);
-        saveState('Purchase order deleted', false, 'pos');
+        saveState('Purchase requisition deleted', false, 'pos');
         renderAll();
       });
     }
@@ -4036,7 +4262,7 @@ service cloud.firestore {
     }
 
     // =========================================================================
-    // 11. PRINTABLE VOUCHERS (MIV & PURCHASE ORDER)
+    // 11. PRINTABLE VOUCHERS (MIV & PURCHASE REQUISITION)
     // =========================================================================
     function printIssueVoucher(issueId) {
       const iss = state.issues.find(i => i.id === issueId);
@@ -4131,20 +4357,19 @@ service cloud.firestore {
               <div style="font-size: 12px; color: #475569; margin-top: 2px;">Facility Management Procurement &amp; Store</div>
             </div>
             <div style="text-align: right;">
-              <div style="font-size: 16px; font-weight: 700; color: #0F766E; text-transform: uppercase;">Purchase Order</div>
+              <div style="font-size: 16px; font-weight: 700; color: #0F766E; text-transform: uppercase;">Purchase Requisition</div>
               <div style="font-size: 13px; font-weight: 600; margin-top: 2px;">${escapeHtml(po.poNo)}</div>
             </div>
           </div>
           <table style="width:100%; font-size:12px; margin-bottom: 18px; border-collapse: collapse;">
             <tr>
-              <td style="padding: 4px 0;"><strong>PO Date:</strong> ${escapeHtml(po.poDate || '—')}</td>
-              <td style="padding: 4px 0;"><strong>Supplier:</strong> ${escapeHtml(po.supplier || '—')}</td>
+              <td style="padding: 4px 0;"><strong>PR Date:</strong> ${escapeHtml(po.poDate || '—')}</td>
               <td style="padding: 4px 0;"><strong>Status:</strong> ${escapeHtml(po.status)}</td>
+              <td style="padding: 4px 0;"><strong>Expected Delivery:</strong> ${escapeHtml(po.expectedDelivery || '—')}</td>
             </tr>
             <tr>
-              <td style="padding: 4px 0;"><strong>Expected Delivery:</strong> ${escapeHtml(po.expectedDelivery || '—')}</td>
-              <td style="padding: 4px 0;"><strong>Actual Delivery:</strong> ${escapeHtml(po.actualDelivery || '—')}</td>
-              <td style="padding: 4px 0;"><strong>Invoice No.:</strong> ${escapeHtml(po.invoiceNo || '—')}</td>
+              <td style="padding: 4px 0;"><strong>Actual Supply Date:</strong> ${escapeHtml(po.actualDelivery || '—')}</td>
+              <td style="padding: 4px 0;" colspan="2"><strong>Ref / Invoice / PO No.:</strong> ${escapeHtml(po.invoiceNo || '—')}</td>
             </tr>
             ${po.notes ? `<tr><td colspan="3" style="padding: 6px 0;"><strong>Notes:</strong> ${escapeHtml(po.notes)}</td></tr>` : ''}
           </table>
@@ -4154,9 +4379,9 @@ service cloud.firestore {
                 <th style="padding: 8px; text-align:left; border:1px solid #CBD5E1;">#</th>
                 <th style="padding: 8px; text-align:left; border:1px solid #CBD5E1;">Material ID</th>
                 <th style="padding: 8px; text-align:left; border:1px solid #CBD5E1;">Description</th>
-                <th style="padding: 8px; text-align:right; border:1px solid #CBD5E1;">Ordered</th>
-                <th style="padding: 8px; text-align:right; border:1px solid #CBD5E1;">Received</th>
-                <th style="padding: 8px; text-align:right; border:1px solid #CBD5E1;">Unit Cost</th>
+                <th style="padding: 8px; text-align:right; border:1px solid #CBD5E1;">Requested</th>
+                <th style="padding: 8px; text-align:right; border:1px solid #CBD5E1;">Supplied</th>
+                <th style="padding: 8px; text-align:right; border:1px solid #CBD5E1;">Est. Unit Cost</th>
                 <th style="padding: 8px; text-align:right; border:1px solid #CBD5E1;">Total</th>
               </tr>
             </thead>
@@ -4179,15 +4404,15 @@ service cloud.firestore {
             </tbody>
             <tfoot>
               <tr style="background: #F8FAFC; font-weight: 700;">
-                <td colspan="6" style="padding: 8px; border:1px solid #CBD5E1; text-align:right;">Total Ordered Value</td>
+                <td colspan="6" style="padding: 8px; border:1px solid #CBD5E1; text-align:right;">Total Requested Value</td>
                 <td style="padding: 8px; border:1px solid #CBD5E1; text-align:right;">${fmtCurrency(ordVal)}</td>
               </tr>
             </tfoot>
           </table>
           <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; font-size: 12px;">
-            <div style="border-top: 1px solid #475569; padding-top: 6px; text-align:center;"><strong>Procurement / Storekeeper</strong><div style="color:#64748B; font-size:10px; margin-top:2px;">Prepared By</div></div>
+            <div style="border-top: 1px solid #475569; padding-top: 6px; text-align:center;"><strong>Storekeeper / Requester</strong><div style="color:#64748B; font-size:10px; margin-top:2px;">Prepared By</div></div>
             <div style="border-top: 1px solid #475569; padding-top: 6px; text-align:center;"><strong>FM Manager</strong><div style="color:#64748B; font-size:10px; margin-top:2px;">Approved By</div></div>
-            <div style="border-top: 1px solid #475569; padding-top: 6px; text-align:center;"><strong>Supplier Acceptance</strong><div style="color:#64748B; font-size:10px; margin-top:2px;">${escapeHtml(po.supplier || 'Signature &amp; Stamp')}</div></div>
+            <div style="border-top: 1px solid #475569; padding-top: 6px; text-align:center;"><strong>Procurement Team</strong><div style="color:#64748B; font-size:10px; margin-top:2px;">Received For PO</div></div>
           </div>
         </div>
       `;
@@ -4299,37 +4524,37 @@ service cloud.firestore {
             impIss = Object.values(issGroupMap);
           }
 
-          // 3. PO Tracking
-          const poSheet = wb.Sheets['PO Tracking'] || wb.Sheets[wb.SheetNames.find(n => n.toLowerCase().includes('po'))];
+          // 3. PR Tracking (supports both new "PR Tracking" and legacy "PO Tracking" sheets)
+          const poSheet = wb.Sheets['PR Tracking'] || wb.Sheets['PO Tracking'] || wb.Sheets[wb.SheetNames.find(n => n.toLowerCase().includes('pr') || n.toLowerCase().includes('po'))];
           if (poSheet) {
-            const rows = parseSheetRows(poSheet, ['po no', 'material id']);
+            let rows = parseSheetRows(poSheet, ['pr no', 'material id']);
+            if (!rows.length) rows = parseSheetRows(poSheet, ['po no', 'material id']);
             const poGroupMap = {};
             rows.filter(r => String(r['material id'] || '').trim() !== '').forEach((r, idx) => {
-              const poNo = String(r['po no.'] || r['po no'] || `PO-IMP-${idx+1}`).trim();
-              let st = String(r['status'] || 'Ordered').trim();
-              if (st === 'Closed') st = 'Delivered';
+              const poNo = String(r['pr no.'] || r['pr no'] || r['po no.'] || r['po no'] || `PR-IMP-${idx+1}`).trim();
+              const st = normalizePoStatus(r['status'] || 'Requested');
               if (!poGroupMap[poNo]) {
                 poGroupMap[poNo] = {
-                  id: 'po-imp-' + Date.now() + '-' + idx,
-                  poDate: excelDateToISO(r['po date'] || r['date']),
+                  id: 'pr-imp-' + Date.now() + '-' + idx,
+                  poDate: excelDateToISO(r['pr date'] || r['po date'] || r['date']),
                   poNo,
                   supplier: String(r['supplier'] || '').trim(),
                   expectedDelivery: excelDateToISO(r['expected delivery']),
-                  actualDelivery: excelDateToISO(r['actual delivery']),
+                  actualDelivery: excelDateToISO(r['actual supply date'] || r['actual delivery']),
                   status: st,
-                  invoiceNo: String(r['invoice no.'] || r['invoice no'] || '').trim(),
+                  invoiceNo: String(r['ref / invoice no.'] || r['invoice no.'] || r['invoice no'] || '').trim(),
                   notes: String(r['notes'] || '').trim(),
                   items: []
                 };
               }
               poGroupMap[poNo].items.push({
                 materialId: String(r['material id']).trim(),
-                qtyOrdered: Number(r['qty ordered']) || 0,
-                qtyReceived: Number(r['qty received']) || 0,
-                unitCost: Number(r['unit cost (egp)'] || r['unit cost']) || 0
+                qtyOrdered: Number(r['qty requested'] || r['qty ordered']) || 0,
+                qtyReceived: Number(r['qty supplied'] || r['qty received']) || 0,
+                unitCost: Number(r['est. unit cost (egp)'] || r['unit cost (egp)'] || r['unit cost']) || 0
               });
             });
-            impPos = Object.values(poGroupMap);
+            impPos = Object.values(poGroupMap).map(normalizePo);
           }
 
           // 4. Stock Adjustments
@@ -4378,7 +4603,7 @@ service cloud.firestore {
 
           const banner = document.getElementById('importSummaryBanner');
           document.getElementById('importSummaryText').textContent =
-            `Imported ${impInv.length} inventory items, ${impIss.length} issue orders, ${impPos.length} purchase orders, and ${impAdj.length} stock adjustments (${mode === 'merge' ? 'Merged by ID' : 'Replaced active project'}).`;
+            `Imported ${impInv.length} inventory items, ${impIss.length} issue orders, ${impPos.length} purchase requisitions, and ${impAdj.length} stock adjustments (${mode === 'merge' ? 'Merged by ID' : 'Replaced active project'}).`;
           banner.classList.remove('hidden');
         } catch (err) {
           console.error(err);
@@ -4413,7 +4638,7 @@ service cloud.firestore {
           'Alert Status': m.alertStatus,
           'Criticality': m.criticality,
           'Last Issue Date': m.lastIssueDate,
-          'Last PO Date': m.lastPoDate,
+          'Last PR Date': m.lastPoDate,
           'Preferred Supplier': m.supplier,
           'Est. Unit Cost (EGP)': m.unitCost,
           'Stock Value (EGP)': Number(m.stockValue.toFixed(2)),
@@ -4446,20 +4671,19 @@ service cloud.firestore {
         state.pos.forEach(p => {
           (p.items || []).forEach(l => {
             poData.push({
-              'PO Date': p.poDate,
-              'PO No.': p.poNo,
-              'Supplier': p.supplier,
+              'PR Date': p.poDate,
+              'PR No.': p.poNo,
               'Material ID': l.materialId,
               'Material Description': matMap[l.materialId]?.description || '',
-              'Qty Ordered': l.qtyOrdered,
-              'Qty Received': l.qtyReceived,
+              'Qty Requested': l.qtyOrdered,
+              'Qty Supplied': l.qtyReceived,
               'Unit': matMap[l.materialId]?.unit || '',
-              'Unit Cost (EGP)': l.unitCost,
-              'Total Cost (EGP)': Number(((l.qtyReceived || 0) * (l.unitCost || 0)).toFixed(2)),
+              'Est. Unit Cost (EGP)': l.unitCost,
+              'Line Total (EGP)': Number(((l.qtyOrdered || 0) * (l.unitCost || 0)).toFixed(2)),
               'Expected Delivery': p.expectedDelivery,
-              'Actual Delivery': p.actualDelivery,
+              'Actual Supply Date': p.actualDelivery,
               'Status': p.status,
-              'Invoice No.': p.invoiceNo,
+              'Ref / Invoice No.': p.invoiceNo,
               'Notes': p.notes
             });
           });
@@ -4481,7 +4705,7 @@ service cloud.firestore {
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(invData), 'Inventory');
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(issData), 'Issue Orders');
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(poData), 'PO Tracking');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(poData), 'PR Tracking');
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(adjData), 'Stock Adjustments');
         XLSX.writeFile(wb, `${safeName}_Inventory_${todayISO()}.xlsx`);
         showToast('Excel workbook exported!', 'success');
