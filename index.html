@@ -4830,7 +4830,7 @@ service cloud.firestore {
           displayName: cloudUser?.displayName || currentUserAccess?.displayName || '',
           uid: cloudUser?.uid || '',
           role: cloudUser ? cloudUserRole : '',
-          isAdmin: isAdminUser(),
+          isAdmin: !isSelfHostedEmailMode || currentUserAccess?.role === 'admin',
           path: `/artifacts/${appId}/public/data/profiles`,
           isEmailAuth: Boolean(isSelfHostedEmailMode && cloudUser && cloudUser.email),
           requiresSignIn: Boolean(isSelfHostedEmailMode)
